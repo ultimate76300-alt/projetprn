@@ -133,27 +133,50 @@
     }
   }
 
+  let geoPromise = null;
+  let geoState = null;
+
   async function getGeo() {
-    try {
-      return await api('/geo');
-    } catch {
-      return { country: null, isFrance: false, requireAgeGate: false };
+    if (geoState) return geoState;
+    if (!geoPromise) {
+      geoPromise = api('/geo')
+        .then((g) => {
+          geoState = g || { country: null, isFrance: false, requireAgeGate: false };
+          applyFranceContentRules(geoState);
+          return geoState;
+        })
+        .catch(() => {
+          geoState = { country: null, isFrance: false, requireAgeGate: false };
+          return geoState;
+        });
     }
+    return geoPromise;
+  }
+
+  function applyFranceContentRules(geo) {
+    if (!geo?.isFrance) {
+      document.body.classList.remove('thumbs-blur-fr', 'has-age-banner');
+      document.getElementById('ageBannerFr')?.remove();
+      return;
+    }
+    document.body.classList.add('thumbs-blur-fr');
   }
 
   function renderAgeBanner(geo) {
     const existing = document.getElementById('ageBannerFr');
     if (!geo?.isFrance) {
       existing?.remove();
+      document.body.classList.remove('has-age-banner');
       return;
     }
+    document.body.classList.add('thumbs-blur-fr');
     if (existing) return;
     const bar = document.createElement('div');
     bar.id = 'ageBannerFr';
     bar.className = 'age-banner-fr';
     bar.innerHTML = `
       <strong>18+</strong>
-      <span>Contenu réservé aux adultes — accès interdit aux mineurs (France)</span>
+      <span>Contenu réservé aux adultes — miniatures floutées (France)</span>
       <a href="${pageUrl('mentions-legales.html')}">Mentions légales</a>
     `;
     document.body.appendChild(bar);
@@ -212,5 +235,11 @@
     renderHeaderActions,
     renderSiteFooter,
     getGeo,
+    get geo() {
+      return geoState;
+    },
   };
+
+  // Appliquer le flou FR le plus tôt possible
+  getGeo();
 })();
