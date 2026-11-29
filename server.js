@@ -343,6 +343,18 @@ app.get(['/admin', '/admin.html'], (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'admin.html'));
 });
 
+app.get(['/mentions-legales', '/mentions-legales.html', '/mentions'], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'mentions-legales.html'));
+});
+
+app.get(['/cgu', '/cgu.html'], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'cgu.html'));
+});
+
+app.get(['/confidentialite', '/confidentialite.html', '/privacy'], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'confidentialite.html'));
+});
+
 // Admin API
 app.get('/api/admin/stats', requireAdmin, (_req, res) => {
   const stats = {

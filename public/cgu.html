@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conditions générales d’utilisation — Porn Obscur</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=17" />
+  <link rel="icon" href="./assets/favicon.png?v=16" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Porn Obscur">
+      <img class="logo-full" src="./assets/logo-full.png" alt="Porn Obscur" />
+      <img class="logo-bh" src="./assets/logo-bh.png" alt="PO" />
+    </a>
+    <form class="search-wrap" id="searchForm">
+      <label class="sr-only" for="q">Recherche</label>
+      <input id="q" name="q" type="search" placeholder="Rechercher des vidéos…" autocomplete="off" />
+      <button type="submit" aria-label="Chercher">⌕</button>
+    </form>
+    <div class="header-actions" id="headerActions"></div>
+  </header>
+
+  <main class="legal-page">
+    <h1>Conditions générales d’utilisation</h1>
+    <p class="legal-intro">Dernière mise à jour : 30 novembre 2026</p>
+
+    <section class="legal-section">
+      <h2>1. Objet</h2>
+      <p>
+        Les présentes CGU régissent l’accès et l’utilisation du site Porn Obscur
+        (<strong>pornobscur.com</strong> / <strong>pornobscur.fr</strong>).
+        Toute utilisation du site implique l’acceptation sans réserve des présentes conditions.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>2. Accès réservé aux majeurs</h2>
+      <p>
+        Le service est exclusivement destiné aux personnes âgées de <strong>18 ans ou plus</strong>.
+        Toute personne mineure a interdiction d’accéder au site. L’éditeur peut suspendre un compte
+        en cas de suspicion de minorité.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>3. Compte utilisateur</h2>
+      <p>
+        L’inscription est facultative pour la navigation générale, mais nécessaire pour certaines
+        fonctionnalités (favoris, profil). L’utilisateur s’engage à fournir des informations exactes,
+        à conserver la confidentialité de ses identifiants, et à ne pas usurper l’identité d’autrui.
+      </p>
+      <p>
+        L’éditeur peut suspendre ou bannir un compte en cas de non-respect des CGU, d’abus,
+        de fraude, ou de comportement illicite.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>4. Utilisation autorisée</h2>
+      <p>L’utilisateur s’engage à :</p>
+      <ul>
+        <li>utiliser le site conformément aux lois en vigueur ;</li>
+        <li>ne pas tenter d’accéder de façon non autorisée aux systèmes, comptes ou données ;</li>
+        <li>ne pas perturber le fonctionnement du service (scraping massif abusif, attaques, etc.) ;</li>
+        <li>ne pas republier le contenu du site de manière illicite.</li>
+      </ul>
+    </section>
+
+    <section class="legal-section">
+      <h2>5. Contenus et embeds tiers</h2>
+      <p>
+        Les contenus vidéo peuvent provenir de plateformes tierces. Porn Obscur n’exerce pas un contrôle
+        éditorial exhaustif sur chaque contenu externe. Les conditions et politiques des sites sources
+        peuvent également s’appliquer lors de la lecture embarquée.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>6. Disponibilité</h2>
+      <p>
+        Le service est fourni « en l’état ». Des interruptions (maintenance, panne, force majeure)
+        peuvent survenir sans que la responsabilité de l’éditeur soit engagée.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>7. Modification des CGU</h2>
+      <p>
+        L’éditeur peut modifier les présentes CGU à tout moment. La version applicable est celle
+        publiée sur cette page.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>8. Contact</h2>
+      <p>
+        Pour toute question : <a href="mailto:contact@pornobscur.com">contact@pornobscur.com</a>
+      </p>
+    </section>
+
+    <p class="legal-nav">
+      <a href="./">← Retour au site</a> ·
+      <a href="./mentions-legales.html">Mentions légales</a> ·
+      <a href="./confidentialite.html">Confidentialité</a>
+    </p>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <script src="./js/common.js?v=17"></script>
+  <script>
+    window.BH.renderHeaderActions(document.getElementById('headerActions'));
+    document.getElementById('searchForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = new FormData(e.target).get('q');
+      if (q) location.href = './?q=' + encodeURIComponent(q);
+    });
+  </script>
+</body>
+</html>

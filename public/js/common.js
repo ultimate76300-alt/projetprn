@@ -133,6 +133,34 @@
     }
   }
 
+  function renderSiteFooter(el) {
+    let target = el || document.getElementById('siteFooter');
+    if (!target) {
+      target = document.createElement('footer');
+      target.className = 'site-footer';
+      target.id = 'siteFooter';
+      document.body.appendChild(target);
+    }
+    target.innerHTML = `
+      <div class="site-footer-inner">
+        <p class="footer-brand">Porn Obscur — contenu réservé aux adultes (18+)</p>
+        <nav class="footer-links">
+          <a href="${pageUrl('mentions-legales.html')}">Mentions légales</a>
+          <a href="${pageUrl('cgu.html')}">CGU</a>
+          <a href="${pageUrl('confidentialite.html')}">Confidentialité</a>
+          <a href="mailto:contact@pornobscur.com">Contact</a>
+        </nav>
+        <p class="footer-copy">© ${new Date().getFullYear()} pornobscur.com · pornobscur.fr</p>
+      </div>
+    `;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => renderSiteFooter());
+  } else {
+    renderSiteFooter();
+  }
+
   window.BH = {
     BASE,
     api,
@@ -144,5 +172,6 @@
     videoCard,
     escapeHtml,
     renderHeaderActions,
+    renderSiteFooter,
   };
 })();
