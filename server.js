@@ -55,6 +55,58 @@ function clientIp(req) {
   );
 }
 
+const geoCache = new Map();
+const GEO_TTL_MS = 1000 * 60 * 60;
+
+function normalizeIp(ip) {
+  if (!ip) return '';
+  let v = String(ip).trim();
+  if (v.startsWith('::ffff:')) v = v.slice(7);
+  return v;
+}
+
+function isPrivateIp(ip) {
+  const v = normalizeIp(ip);
+  if (!v || v === '::1' || v === '127.0.0.1') return true;
+  if (v.startsWith('10.') || v.startsWith('192.168.') || v.startsWith('169.254.')) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(v)) return true;
+  return false;
+}
+
+async function lookupGeo(ip) {
+  const clean = normalizeIp(ip);
+  if (!clean || isPrivateIp(clean)) {
+    return { country: null, isFrance: false, requireAgeGate: false, source: 'private' };
+  }
+  const cached = geoCache.get(clean);
+  if (cached && Date.now() - cached.at < GEO_TTL_MS) return cached.data;
+
+  let country = null;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 2500);
+    const res = await fetch(`http://ip-api.com/json/${encodeURIComponent(clean)}?fields=status,countryCode`, {
+      signal: ctrl.signal,
+    });
+    clearTimeout(t);
+    const data = await res.json();
+    if (data && data.status === 'success') country = data.countryCode || null;
+  } catch {
+    country = null;
+  }
+
+  const isFrance = country === 'FR';
+  const out = {
+    country,
+    isFrance,
+    // Prêt pour la vérif d'âge FR (API à brancher plus tard)
+    requireAgeGate: isFrance,
+    source: 'ip-api',
+  };
+  geoCache.set(clean, { at: Date.now(), data: out });
+  return out;
+}
+
 function requireAuth(req, res, next) {
   if (!req.session.userId) {
     return res.status(401).json({ error: 'Non connecté' });
@@ -148,6 +200,15 @@ const VIDEO_SELECT = `
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'burnhubs' });
+});
+
+app.get('/api/geo', async (req, res) => {
+  try {
+    const geo = await lookupGeo(clientIp(req));
+    res.json(geo);
+  } catch {
+    res.json({ country: null, isFrance: false, requireAgeGate: false, source: 'error' });
+  }
 });
 
 app.get('/api/me', (req, res) => {

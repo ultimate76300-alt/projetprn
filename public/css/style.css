@@ -874,6 +874,11 @@ img.thumb-broken {
   color: var(--muted);
   font-size: 13px;
 }
+.footer-18 {
+  color: var(--blue-soft);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
 .footer-links {
   display: flex;
   flex-wrap: wrap;

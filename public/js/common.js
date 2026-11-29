@@ -133,7 +133,15 @@
     }
   }
 
-  function renderSiteFooter(el) {
+  async function getGeo() {
+    try {
+      return await api('/geo');
+    } catch {
+      return { country: null, isFrance: false, requireAgeGate: false };
+    }
+  }
+
+  async function renderSiteFooter(el) {
     let target = el || document.getElementById('siteFooter');
     if (!target) {
       target = document.createElement('footer');
@@ -141,18 +149,26 @@
       target.id = 'siteFooter';
       document.body.appendChild(target);
     }
+
+    const geo = await getGeo();
+    const ageLine = geo.isFrance
+      ? `<p class="footer-brand footer-18">Porn Obscur — contenu réservé aux adultes (18+)</p>`
+      : '';
+
     target.innerHTML = `
       <div class="site-footer-inner">
-        <p class="footer-brand">Porn Obscur — contenu réservé aux adultes (18+)</p>
+        ${ageLine}
         <nav class="footer-links">
           <a href="${pageUrl('mentions-legales.html')}">Mentions légales</a>
           <a href="${pageUrl('cgu.html')}">CGU</a>
           <a href="${pageUrl('confidentialite.html')}">Confidentialité</a>
-          <a href="mailto:contact@pornobscur.com">Contact</a>
+          <a href="mailto:desyntoxs@gmail.com">Contact</a>
         </nav>
-        <p class="footer-copy">© ${new Date().getFullYear()} pornobscur.com · pornobscur.fr</p>
+        <p class="footer-copy">© ${new Date().getFullYear()} DSY — pornobscur.com · pornobscur.fr</p>
       </div>
     `;
+    target.dataset.isFrance = geo.isFrance ? '1' : '0';
+    return geo;
   }
 
   if (document.readyState === 'loading') {
@@ -173,5 +189,6 @@
     escapeHtml,
     renderHeaderActions,
     renderSiteFooter,
+    getGeo,
   };
 })();
