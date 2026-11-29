@@ -11,18 +11,9 @@ if not exist "%~dp0package.json" (
   echo  ERREUR: projet incomplet
   echo ========================================
   echo.
-  echo Tu as lance start.bat tout seul ^(ex: dans Downloads^).
-  echo Il faut le DOSSIER COMPLET du projet, avec:
-  echo   package.json
-  echo   server.js
-  echo   public\
-  echo   start.bat
-  echo.
-  echo 1. Telecharge le ZIP:
-  echo    https://github.com/ultimate76300-alt/projetprn/archive/refs/heads/cursor/burnhubs-site-151f.zip
-  echo 2. Clic droit ^> Extraire tout
-  echo 3. Ouvre le dossier extrait
-  echo 4. Double-clique start.bat DANS CE DOSSIER
+  echo Telecharge le ZIP complet:
+  echo https://github.com/ultimate76300-alt/projetprn/archive/refs/heads/cursor/burnhubs-site-151f.zip
+  echo Puis Extraire tout, et lance start.bat DANS le dossier extrait.
   echo.
   pause
   exit /b 1
@@ -30,33 +21,26 @@ if not exist "%~dp0package.json" (
 
 if not exist "%~dp0server.js" (
   echo [BurnHubs] server.js manquant dans %CD%
-  echo Telecharge le projet complet puis relance.
   pause
   exit /b 1
 )
 
 where node >nul 2>&1
 if errorlevel 1 (
-  echo.
-  echo [BurnHubs] Installe Node.js LTS: https://nodejs.org
-  echo Puis relance start.bat
-  echo.
+  echo [BurnHubs] Installe Node.js 22+ LTS: https://nodejs.org
   pause
   exit /b 1
 )
 
-if not exist "node_modules\" (
-  echo [BurnHubs] npm install...
-  call npm install
-  if errorlevel 1 (
-    echo Echec npm install.
-    echo Si better-sqlite3 echoue, installe "Desktop development with C++" ^(Visual Studio Build Tools^).
-    pause
-    exit /b 1
-  )
+echo [BurnHubs] npm install...
+call npm install
+if errorlevel 1 (
+  echo Echec npm install.
+  pause
+  exit /b 1
 )
 
-rem Dossier videos par defaut = Bureau\fichier pornhub
+rem Videos = dossier parent si le projet est dans "fichier pornhub\projetprn-..."
 if "%VIDEOS_DIR%"=="" (
   set "VIDEOS_DIR=%USERPROFILE%\Desktop\fichier pornhub"
 )

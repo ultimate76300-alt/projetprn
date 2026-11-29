@@ -9,7 +9,7 @@ Agrégateur vidéo style tube — **lancement local sur ton PC** (plus de VPS).
 
 ## Windows (rapide)
 
-1. Installe [Node.js LTS](https://nodejs.org)
+1. Installe [Node.js 22+ / LTS](https://nodejs.org) (Node 26 OK)
 2. Télécharge le **projet complet** (pas seulement `start.bat`) :  
    [ZIP de la branche](https://github.com/ultimate76300-alt/projetprn/archive/refs/heads/cursor/burnhubs-site-151f.zip)
 3. Clic droit → **Extraire tout**
