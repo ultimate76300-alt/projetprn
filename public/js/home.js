@@ -8,6 +8,7 @@
     cursor: 0,
     loading: false,
     done: false,
+    gen: 0,
   };
 
   const grid = document.getElementById('videoGrid');
@@ -41,31 +42,36 @@
   }
 
   function resetAndLoad() {
+    state.gen += 1;
     state.cursor = 0;
     state.done = false;
+    state.loading = false;
     grid.innerHTML = '';
     updateTitle();
-    loadMore();
+    loadMore(state.gen);
   }
 
-  async function loadMore() {
-    if (state.loading || state.done) return;
+  async function loadMore(gen) {
+    if (gen == null) gen = state.gen;
+    if (gen !== state.gen || state.loading || state.done) return;
     setLoading(true);
+    const cursorAtStart = state.cursor;
     try {
       const params = new URLSearchParams({
         limit: '12',
-        cursor: String(state.cursor),
+        cursor: String(cursorAtStart),
         sort: state.sort,
       });
       if (state.category) params.set('category', state.category);
       if (state.q) params.set('q', state.q);
 
       const data = await api(`/videos?${params}`);
-      if (!data.items.length && state.cursor === 0) {
+      if (gen !== state.gen) return;
+
+      if (!data.items.length && cursorAtStart === 0) {
         grid.innerHTML = `<div class="empty">Aucune vidéo pour ce filtre.</div>`;
       } else {
-        const html = data.items.map(videoCard).join('');
-        grid.insertAdjacentHTML('beforeend', html);
+        grid.insertAdjacentHTML('beforeend', data.items.map(videoCard).join(''));
       }
 
       if (data.hasMore && data.nextCursor != null) {
@@ -73,12 +79,21 @@
         sentinelText.textContent = 'Continue de scroller…';
       } else {
         state.done = true;
-        sentinelText.textContent = data.items.length || state.cursor ? 'Fin du catalogue' : '';
+        sentinelText.textContent = data.items.length || cursorAtStart ? 'Fin du catalogue' : '';
       }
     } catch (err) {
+      if (gen !== state.gen) return;
       sentinelText.textContent = err.message || 'Erreur de chargement';
     } finally {
+      if (gen !== state.gen) return;
       setLoading(false);
+      if (!state.done) {
+        requestAnimationFrame(() => {
+          if (gen !== state.gen) return;
+          const rect = sentinel.getBoundingClientRect();
+          if (rect.top < window.innerHeight + 600) loadMore(gen);
+        });
+      }
     }
   }
 
@@ -136,7 +151,7 @@
 
   const observer = new IntersectionObserver(
     (entries) => {
-      if (entries.some((e) => e.isIntersecting)) loadMore();
+      if (entries.some((e) => e.isIntersecting)) loadMore(state.gen);
     },
     { rootMargin: '600px 0px' }
   );

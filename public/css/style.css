@@ -410,6 +410,7 @@ button { cursor: pointer; }
   color: #fff;
 }
 .form { display: grid; gap: 12px; }
+.form[hidden] { display: none !important; }
 .form label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 .form input {
   height: 42px;
