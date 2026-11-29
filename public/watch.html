@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lecture — BurnHubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=15" />
+  <link rel="icon" href="./assets/logo-bh.png" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="BurnHubs">
+      <img class="logo-full" src="./assets/logo-full.png" alt="Burn Hubs" />
+      <img class="logo-bh" src="./assets/logo-bh.png" alt="BH" />
+    </a>
+    <div class="header-actions" id="headerActions"></div>
+  </header>
+
+  <div class="watch-layout">
+    <section>
+      <div class="player-shell">
+        <iframe id="embedPlayer" class="embed-player" title="Lecteur" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" referrerpolicy="origin-when-cross-origin" hidden></iframe>
+        <video id="player" controls playsinline preload="metadata" hidden></video>
+      </div>
+      <div class="watch-info">
+        <h1 id="videoTitle">…</h1>
+        <div class="watch-stats" id="videoStats"></div>
+        <p id="videoDesc" style="color:var(--muted);margin:0"></p>
+        <div class="watch-actions-bar">
+          <button class="btn btn-primary" id="favoriteBtn" hidden>
+            <span id="favBtnText">♥ Ajouter aux favoris</span>
+          </button>
+        </div>
+        <div class="tags" id="videoTags"></div>
+      </div>
+    </section>
+    <aside class="related">
+      <h2>À découvrir</h2>
+      <div class="related-list" id="relatedList"></div>
+    </aside>
+  </div>
+
+  <script src="./js/common.js?v=12"></script>
+  <script src="./js/watch.js?v=12"></script>
+</body>
+</html>
+
+
+
+

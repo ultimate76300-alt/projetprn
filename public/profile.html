@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mon Profil — BurnHubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=15" />
+  <link rel="icon" href="./assets/logo-bh.png" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="BurnHubs">
+      <img class="logo-full" src="./assets/logo-full.png" alt="Burn Hubs" />
+      <img class="logo-bh" src="./assets/logo-bh.png" alt="BH" />
+    </a>
+    <form class="search-wrap" id="searchForm">
+      <label class="sr-only" for="q">Recherche</label>
+      <input id="q" name="q" type="search" placeholder="Rechercher des vidéos…" autocomplete="off" />
+      <button type="submit" aria-label="Chercher">⌕</button>
+    </form>
+    <div class="header-actions" id="headerActions"></div>
+  </header>
+
+  <div class="profile-layout">
+    <div class="profile-container">
+      <div class="profile-header">
+        <h1 id="profileUsername">Mon Profil</h1>
+        <p id="profileEmail"></p>
+      </div>
+
+      <section class="profile-section">
+        <h2>Mes Favoris</h2>
+        <div class="video-grid" id="favoritesGrid"></div>
+        <div class="sentinel" id="sentinel">
+          <div class="spinner" id="spinner" hidden></div>
+          <div id="sentinelText">Chargement…</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="./js/common.js?v=12"></script>
+  <script src="./js/profile.js?v=12"></script>
+</body>
+</html>
+
+
+
+

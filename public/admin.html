@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Panel — BurnHubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=15" />
+  <link rel="icon" href="./assets/logo-bh.png" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="BurnHubs">
+      <img class="logo-full" src="./assets/logo-full.png" alt="Burn Hubs" />
+      <img class="logo-bh" src="./assets/logo-bh.png" alt="BH" />
+    </a>
+    <form class="search-wrap" id="searchForm">
+      <label class="sr-only" for="q">Recherche</label>
+      <input id="q" name="q" type="search" placeholder="Rechercher des vidéos…" autocomplete="off" />
+      <button type="submit" aria-label="Chercher">⌕</button>
+    </form>
+    <div class="header-actions" id="headerActions"></div>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2>Admin Panel</h2>
+      <nav class="admin-nav">
+        <button class="admin-nav-btn active" data-tab="dashboard">📊 Tableau de bord</button>
+        <button class="admin-nav-btn" data-tab="users">👤 Utilisateurs</button>
+        <button class="admin-nav-btn" data-tab="traffic">📈 Trafic temps réel</button>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-tab" id="tabDashboard">
+        <h1>Tableau de bord</h1>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statUsers">-</div>
+            <div class="stat-label">Utilisateurs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statVideos">-</div>
+            <div class="stat-label">Vidéos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statFavorites">-</div>
+            <div class="stat-label">Favoris</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statCategories">-</div>
+            <div class="stat-label">Catégories</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-tab" id="tabUsers" hidden>
+        <h1>Gestion Utilisateurs</h1>
+        <div class="users-table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pseudo</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Favoris</th>
+                <th>Inscrit le</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+          <div class="sentinel" id="usersSentinel">
+            <div class="spinner" id="usersSpinner" hidden></div>
+            <div id="usersSentinelText">Chargement…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-tab" id="tabTraffic" hidden>
+        <h1>Trafic Temps Réel</h1>
+        <div class="traffic-info">
+          <div class="traffic-card">
+            <div class="traffic-value" id="trafficNow">0</div>
+            <div class="traffic-label">Visiteurs actuels (simulation)</div>
+          </div>
+          <div class="traffic-chart">
+            <canvas id="trafficChart" width="800" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/common.js?v=12"></script>
+  <script src="./js/admin.js?v=12"></script>
+</body>
+</html>
+
+
+
+
