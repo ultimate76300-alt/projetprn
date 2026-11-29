@@ -10,8 +10,12 @@ Agrégateur vidéo style tube — **lancement local sur ton PC** (plus de VPS).
 ## Windows (rapide)
 
 1. Installe [Node.js LTS](https://nodejs.org)
-2. Clone / ouvre ce repo
-3. Double-clique `start.bat`
+2. Télécharge le **projet complet** (pas seulement `start.bat`) :  
+   [ZIP de la branche](https://github.com/ultimate76300-alt/projetprn/archive/refs/heads/cursor/burnhubs-site-151f.zip)
+3. Clic droit → **Extraire tout**
+4. Ouvre le dossier extrait (`projetprn-cursor-burnhubs-site-151f`)
+5. Vérifie que tu vois `package.json` + `server.js` + `start.bat`
+6. Double-clique **`start.bat`**
 
 Par défaut il lit les vidéos dans :
 
