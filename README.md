@@ -1,47 +1,56 @@
-# BurnHubs
+# BurnHubs (local)
 
-Agrégateur vidéo style tube (fond noir, accent bleu), avec:
+Agrégateur vidéo style tube — **lancement local sur ton PC** (plus de VPS).
 
-- inscription / connexion (sessions + logs VPS dans `logs/auth.log`)
+- fond noir / accent bleu + logos
+- inscription / connexion (logs dans `logs/auth.log`)
 - catégories + filtres à gauche
-- catalogue en **scroll infini** (pas de pages 1-2-3)
-- lecture vidéo + suggestions
+- catalogue en **scroll infini**
 
-## URL
+## Windows (rapide)
 
-`http://85.121.5.206/burnhubs/`
+1. Installe [Node.js LTS](https://nodejs.org)
+2. Clone / ouvre ce repo
+3. Double-clique `start.bat`
 
-## Stack
+Par défaut il lit les vidéos dans :
 
-- Node.js + Express
-- SQLite (`data/burnhubs.db`)
-- PM2 process `burnhubs` (port `3015`)
-- Nginx location `/burnhubs/`
+`C:\Users\<toi>\Desktop\fichier pornhub`
 
-## Déployer / mettre à jour
+Puis ouvre : **http://127.0.0.1:3015/**
 
-Les autres projets (`phantom`, `chatterie`, …) ne sont **pas** touchés.
+### Manuellement
 
-```bash
-# sur le VPS
-cd /var/www/burnhubs
-npm install --omit=dev
-node scripts/seed.js   # catégories + démos; importe aussi les fichiers déjà dans videos/
-pm2 startOrReload ecosystem.config.js
+```bat
+cd projetprn
+npm install
+set VIDEOS_DIR=%USERPROFILE%\Desktop\fichier pornhub
+set SKIP_DEMO=1
+npm run seed
+npm start
 ```
 
-## Ajouter tes vidéos
-
-Copie ton dossier Windows `fichier pornhub` vers le VPS:
+## Linux / Mac
 
 ```bash
-scp -r "/chemin/vers/fichier pornhub/"* root@85.121.5.206:/var/www/burnhubs/videos/
-ssh root@85.121.5.206 'cd /var/www/burnhubs && node scripts/seed.js'
+chmod +x start.sh
+./start.sh
+# ou
+VIDEOS_DIR="/chemin/vers/videos" SKIP_DEMO=1 npm run local
 ```
 
-Formats: `.mp4`, `.webm`, `.mkv`, `.mov`
+## Variables utiles
 
-## Logs auth
+| Variable     | Défaut                         | Rôle                          |
+|--------------|--------------------------------|-------------------------------|
+| `VIDEOS_DIR` | `./videos`                     | Dossier des fichiers vidéo    |
+| `PORT`       | `3015`                         | Port HTTP                     |
+| `HOST`       | `127.0.0.1`                    | Interface d’écoute            |
+| `SKIP_DEMO`  | `0` (`1` dans `start.bat`)     | Ne pas générer les clips démo |
 
-`/var/www/burnhubs/logs/auth.log` — register / login / logout / échecs  
-`/var/www/burnhubs/logs/access.log` — requêtes HTTP
+Formats : `.mp4` `.webm` `.mkv` `.mov`
+
+## Logs
+
+- `logs/auth.log` — register / login / logout
+- `logs/access.log` — requêtes HTTP

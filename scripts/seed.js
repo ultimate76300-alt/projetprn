@@ -2,14 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { db } = require('../db');
+const { VIDEOS_DIR, THUMBS_DIR } = require('../paths');
 
-const ROOT = path.join(__dirname, '..');
-const VIDEOS = path.join(ROOT, 'videos');
-const THUMBS = path.join(ROOT, 'thumbs');
-
-for (const dir of [VIDEOS, THUMBS]) {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-}
+const VIDEOS = VIDEOS_DIR;
+const THUMBS = THUMBS_DIR;
+const SKIP_DEMO = String(process.env.SKIP_DEMO || '') === '1';
 
 const CATEGORIES = [
   { slug: 'amateur', name: 'Amateur', sort_order: 1 },
@@ -64,9 +61,22 @@ function slugify(title, idx) {
   );
 }
 
+function hasFfmpeg() {
+  try {
+    execSync('ffmpeg -version', { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function ensureDemoMp4(filename, color, accent, label) {
   const out = path.join(VIDEOS, filename);
   if (fs.existsSync(out) && fs.statSync(out).size > 1000) return;
+  if (!hasFfmpeg()) {
+    console.warn('ffmpeg absent — skip demo', filename);
+    return;
+  }
   const safe = String(label).replace(/'/g, "\\'");
   const cmd = [
     'ffmpeg -y -hide_banner -loglevel error',
@@ -82,13 +92,37 @@ function ensureDemoMp4(filename, color, accent, label) {
 function ensureThumb(videoFile, thumbFile) {
   const src = path.join(VIDEOS, videoFile);
   const out = path.join(THUMBS, thumbFile);
+  if (!fs.existsSync(src)) return;
   if (fs.existsSync(out) && fs.statSync(out).size > 500) return;
-  execSync(
-    `ffmpeg -y -hide_banner -loglevel error -ss 1 -i "${src}" -frames:v 1 -q:v 3 "${out}"`,
-    { stdio: 'inherit' }
-  );
+  if (!hasFfmpeg()) return;
+  try {
+    execSync(
+      `ffmpeg -y -hide_banner -loglevel error -ss 1 -i "${src}" -frames:v 1 -q:v 3 "${out}"`,
+      { stdio: 'inherit' }
+    );
+  } catch {
+    // ignore
+  }
 }
 
+function listVideoFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const name of fs.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    let st;
+    try {
+      st = fs.statSync(full);
+    } catch {
+      continue;
+    }
+    if (st.isDirectory()) continue;
+    if (/\.(mp4|webm|mkv|mov)$/i.test(name)) out.push(name);
+  }
+  return out;
+}
+
+console.log('Videos dir:', VIDEOS);
 console.log('Seeding categories…');
 const insertCat = db.prepare(
   `INSERT INTO categories (slug, name, sort_order)
@@ -101,10 +135,13 @@ const catBySlug = Object.fromEntries(
   db.prepare('SELECT * FROM categories').all().map((c) => [c.slug, c])
 );
 
-console.log('Generating demo media (placeholders)…');
+const existingFiles = new Set(listVideoFiles(VIDEOS));
+const userVideosPresent = [...existingFiles].some((f) => !/-(\d+)\.mp4$/i.test(f) || !f.includes('edit'));
+const shouldDemo = !SKIP_DEMO && existingFiles.size === 0;
+
 const insertVideo = db.prepare(
   `INSERT INTO videos (title, slug, description, filename, thumb, duration_sec, views, category_id, tags, source)
-   VALUES (@title, @slug, @description, @filename, @thumb, @duration_sec, @views, @category_id, @tags, 'demo')
+   VALUES (@title, @slug, @description, @filename, @thumb, @duration_sec, @views, @category_id, @tags, @source)
    ON CONFLICT(slug) DO UPDATE SET
      title = excluded.title,
      description = excluded.description,
@@ -112,54 +149,64 @@ const insertVideo = db.prepare(
      thumb = excluded.thumb,
      duration_sec = excluded.duration_sec,
      category_id = excluded.category_id,
-     tags = excluded.tags`
+     tags = excluded.tags,
+     source = excluded.source`
 );
 
-DEMO_VIDEOS.forEach((demo, idx) => {
-  const slug = slugify(demo.title, idx);
-  const filename = `${slug}.mp4`;
-  const thumb = `${slug}.jpg`;
-  ensureDemoMp4(filename, demo.color, demo.accent, 'BURN HUBS');
-  ensureThumb(filename, thumb);
-  const cat = catBySlug[demo.category];
-  insertVideo.run({
-    title: demo.title,
-    slug,
-    description: `Clip démo BurnHubs — remplacez par vos fichiers du dossier « fichier pornhub ».`,
-    filename,
-    thumb,
-    duration_sec: 8,
-    views: Math.floor(Math.random() * 50000) + 100,
-    category_id: cat ? cat.id : null,
-    tags: demo.tags,
+if (shouldDemo) {
+  console.log('No videos found — generating demo placeholders…');
+  DEMO_VIDEOS.forEach((demo, idx) => {
+    const slug = slugify(demo.title, idx);
+    const filename = `${slug}.mp4`;
+    const thumb = `${slug}.jpg`;
+    ensureDemoMp4(filename, demo.color, demo.accent, 'BURN HUBS');
+    ensureThumb(filename, thumb);
+    if (!fs.existsSync(path.join(VIDEOS, filename))) return;
+    const cat = catBySlug[demo.category];
+    insertVideo.run({
+      title: demo.title,
+      slug,
+      description: 'Clip démo BurnHubs',
+      filename,
+      thumb: fs.existsSync(path.join(THUMBS, thumb)) ? thumb : '',
+      duration_sec: 8,
+      views: Math.floor(Math.random() * 50000) + 100,
+      category_id: cat ? cat.id : null,
+      tags: demo.tags,
+      source: 'demo',
+    });
   });
-});
+} else {
+  console.log('Using existing videos in', VIDEOS, `(skip demo=${SKIP_DEMO || userVideosPresent})`);
+}
 
-// Import any user-dropped videos not yet in DB
-const existing = new Set(db.prepare('SELECT filename FROM videos').all().map((r) => r.filename));
-const files = fs.readdirSync(VIDEOS).filter((f) => /\.(mp4|webm|mkv|mov)$/i.test(f));
-for (const file of files) {
-  if (existing.has(file)) continue;
+const existingDb = new Set(db.prepare('SELECT filename FROM videos').all().map((r) => r.filename));
+const files = listVideoFiles(VIDEOS);
+let imported = 0;
+files.forEach((file, idx) => {
+  if (existingDb.has(file)) return;
   const base = path.parse(file).name;
-  const slug = slugify(base, Date.now() % 10000);
+  const slug = slugify(base, idx + Date.now() % 1000);
   const thumb = `${slug}.jpg`;
-  try {
-    ensureThumb(file, thumb);
-  } catch {
-    // ignore thumb failures
-  }
+  ensureThumb(file, thumb);
   insertVideo.run({
     title: base.replace(/[-_]+/g, ' '),
     slug,
-    description: 'Importé depuis le dossier videos/',
+    description: 'Importé depuis le dossier vidéos local',
     filename: file,
     thumb: fs.existsSync(path.join(THUMBS, thumb)) ? thumb : '',
     duration_sec: 0,
     views: 0,
     category_id: catBySlug.amateur ? catBySlug.amateur.id : null,
     tags: 'import',
+    source: 'local',
   });
+  imported += 1;
   console.log('Imported', file);
-}
+});
 
-console.log('Seed complete.', db.prepare('SELECT COUNT(*) AS n FROM videos').get());
+console.log('Seed complete.', {
+  videos: db.prepare('SELECT COUNT(*) AS n FROM videos').get().n,
+  imported,
+  dir: VIDEOS,
+});

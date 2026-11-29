@@ -1,8 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-
-const LOG_DIR = path.join(__dirname, 'logs');
-if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, { recursive: true });
+const { LOG_DIR } = require('./paths');
 
 const AUTH_LOG = path.join(LOG_DIR, 'auth.log');
 const ACCESS_LOG = path.join(LOG_DIR, 'access.log');

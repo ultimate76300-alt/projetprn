@@ -1,11 +1,13 @@
 {
   "name": "burnhubs",
   "version": "1.0.0",
-  "description": "BurnHubs — modern adult video aggregator",
+  "description": "BurnHubs — modern adult video aggregator (local)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "dev": "node server.js",
+    "local": "node scripts/seed.js && node server.js"
   },
   "engines": {
     "node": ">=18"

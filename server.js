@@ -1,22 +1,16 @@
 const path = require('path');
-const fs = require('fs');
 const express = require('express');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const morgan = require('morgan');
 const { db } = require('./db');
-const { authLog, accessLog, LOG_DIR } = require('./logger');
+const { authLog, accessLog } = require('./logger');
+const { VIDEOS_DIR, THUMBS_DIR, PUBLIC_DIR } = require('./paths');
 
 const PORT = Number(process.env.PORT || 3015);
-const SESSION_SECRET = process.env.SESSION_SECRET || 'burnhubs-change-me-in-prod';
-const VIDEOS_DIR = path.join(__dirname, 'videos');
-const THUMBS_DIR = path.join(__dirname, 'thumbs');
-const PUBLIC_DIR = path.join(__dirname, 'public');
-
-for (const dir of [VIDEOS_DIR, THUMBS_DIR, LOG_DIR]) {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-}
+const HOST = process.env.HOST || '127.0.0.1';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'burnhubs-local-dev-secret';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -292,7 +286,8 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Erreur serveur' });
 });
 
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`BurnHubs listening on 127.0.0.1:${PORT}`);
-  authLog('server_start', { port: PORT });
+app.listen(PORT, HOST, () => {
+  console.log(`BurnHubs → http://${HOST}:${PORT}/`);
+  console.log(`Vidéos   → ${VIDEOS_DIR}`);
+  authLog('server_start', { host: HOST, port: PORT, videos: VIDEOS_DIR });
 });
