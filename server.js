@@ -416,6 +416,10 @@ app.get(['/confidentialite', '/confidentialite.html', '/privacy'], (_req, res) =
   res.sendFile(path.join(PUBLIC_DIR, 'confidentialite.html'));
 });
 
+app.get(['/dmca', '/dmca.html', '/retrait'], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'dmca.html'));
+});
+
 // Admin API
 app.get('/api/admin/stats', requireAdmin, (_req, res) => {
   const stats = {

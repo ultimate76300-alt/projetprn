@@ -162,6 +162,7 @@
           <a href="${pageUrl('mentions-legales.html')}">Mentions légales</a>
           <a href="${pageUrl('cgu.html')}">CGU</a>
           <a href="${pageUrl('confidentialite.html')}">Confidentialité</a>
+          <a href="${pageUrl('dmca.html')}">DMCA / Retrait</a>
           <a href="mailto:desyntoxs@gmail.com">Contact</a>
         </nav>
         <p class="footer-copy">© ${new Date().getFullYear()} DSY — pornobscur.com · pornobscur.fr</p>
