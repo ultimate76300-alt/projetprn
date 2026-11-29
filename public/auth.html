@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion — BurnHubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="icon" href="./assets/logo-bh.png" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <a class="brand" href="./">
+        <img class="logo-full" src="./assets/logo-full.png" alt="Burn Hubs" style="display:block;height:40px" />
+      </a>
+      <h1 id="authTitle">Connexion</h1>
+      <p class="lead">Compte BurnHubs — sessions & logs sur le VPS</p>
+
+      <div class="tabs">
+        <button type="button" class="active" data-tab="login">Connexion</button>
+        <button type="button" data-tab="register">Inscription</button>
+      </div>
+
+      <form class="form" id="loginForm">
+        <div class="error" id="loginError"></div>
+        <label>Pseudo ou email
+          <input name="login" required autocomplete="username" />
+        </label>
+        <label>Mot de passe
+          <input name="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button class="btn btn-primary" type="submit">Se connecter</button>
+      </form>
+
+      <form class="form" id="registerForm" hidden>
+        <div class="error" id="registerError"></div>
+        <label>Pseudo
+          <input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" />
+        </label>
+        <label>Email
+          <input name="email" type="email" required autocomplete="email" />
+        </label>
+        <label>Mot de passe
+          <input name="password" type="password" required minlength="6" autocomplete="new-password" />
+        </label>
+        <button class="btn btn-primary" type="submit">Créer mon compte</button>
+      </form>
+
+      <p class="auth-foot"><a href="./">← Retour au catalogue</a></p>
+    </div>
+  </div>
+  <script src="./js/common.js"></script>
+  <script src="./js/auth.js"></script>
+</body>
+</html>

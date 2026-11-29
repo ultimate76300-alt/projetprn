@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lecture — BurnHubs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="icon" href="./assets/logo-bh.png" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="BurnHubs">
+      <img class="logo-full" src="./assets/logo-full.png" alt="Burn Hubs" />
+      <img class="logo-bh" src="./assets/logo-bh.png" alt="BH" />
+    </a>
+    <div class="header-actions" id="headerActions"></div>
+  </header>
+
+  <div class="watch-layout">
+    <section>
+      <div class="player-shell">
+        <video id="player" controls playsinline preload="metadata"></video>
+      </div>
+      <div class="watch-info">
+        <h1 id="videoTitle">…</h1>
+        <div class="watch-stats" id="videoStats"></div>
+        <p id="videoDesc" style="color:var(--muted);margin:0"></p>
+        <div class="tags" id="videoTags"></div>
+      </div>
+    </section>
+    <aside class="related">
+      <h2>À découvrir</h2>
+      <div class="related-list" id="relatedList"></div>
+    </aside>
+  </div>
+
+  <script src="./js/common.js"></script>
+  <script src="./js/watch.js"></script>
+</body>
+</html>

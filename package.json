@@ -1,0 +1,23 @@
+{
+  "name": "burnhubs",
+  "version": "1.0.0",
+  "description": "BurnHubs — modern adult video aggregator (local)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "dev": "node server.js",
+    "local": "node scripts/seed.js && node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}
