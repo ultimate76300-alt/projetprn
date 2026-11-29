@@ -47,12 +47,22 @@ app.use('/videos', express.static(VIDEOS_DIR, { maxAge: '1d', acceptRanges: true
 app.use('/thumbs', express.static(THUMBS_DIR, { maxAge: '7d' }));
 
 function clientIp(req) {
-  return (
-    (req.headers['x-forwarded-for'] && String(req.headers['x-forwarded-for']).split(',')[0].trim()) ||
-    req.ip ||
-    req.socket.remoteAddress ||
-    ''
-  );
+  // Prefer nginx X-Real-IP (actual TCP peer), then X-Forwarded-For, then Express
+  const realIp = req.headers['x-real-ip'] && String(req.headers['x-real-ip']).trim();
+  if (realIp) return realIp;
+
+  const xf = req.headers['x-forwarded-for'] && String(req.headers['x-forwarded-for']);
+  if (xf) {
+    const parts = xf.split(',').map((p) => p.trim()).filter(Boolean);
+    // With trust proxy, last public hop is often the real client when proxies append
+    // but nginx $proxy_add_x_forwarded_for puts client first — take first non-private
+    for (const p of parts) {
+      if (!isPrivateIp(p)) return p;
+    }
+    if (parts.length) return parts[0];
+  }
+
+  return req.ip || req.socket.remoteAddress || '';
 }
 
 const geoCache = new Map();
@@ -204,10 +214,11 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/geo', async (req, res) => {
   try {
-    const geo = await lookupGeo(clientIp(req));
-    res.json(geo);
+    const ip = clientIp(req);
+    const geo = await lookupGeo(ip);
+    res.json({ ...geo, ip: normalizeIp(ip) });
   } catch {
-    res.json({ country: null, isFrance: false, requireAgeGate: false, source: 'error' });
+    res.json({ country: null, isFrance: false, requireAgeGate: false, source: 'error', ip: null });
   }
 });
 

@@ -141,6 +141,25 @@
     }
   }
 
+  function renderAgeBanner(geo) {
+    const existing = document.getElementById('ageBannerFr');
+    if (!geo?.isFrance) {
+      existing?.remove();
+      return;
+    }
+    if (existing) return;
+    const bar = document.createElement('div');
+    bar.id = 'ageBannerFr';
+    bar.className = 'age-banner-fr';
+    bar.innerHTML = `
+      <strong>18+</strong>
+      <span>Contenu réservé aux adultes — accès interdit aux mineurs (France)</span>
+      <a href="${pageUrl('mentions-legales.html')}">Mentions légales</a>
+    `;
+    document.body.appendChild(bar);
+    document.body.classList.add('has-age-banner');
+  }
+
   async function renderSiteFooter(el) {
     let target = el || document.getElementById('siteFooter');
     if (!target) {
@@ -151,6 +170,8 @@
     }
 
     const geo = await getGeo();
+    renderAgeBanner(geo);
+
     const ageLine = geo.isFrance
       ? `<p class="footer-brand footer-18">Porn Obscur — contenu réservé aux adultes (18+)</p>`
       : '';
