@@ -951,6 +951,57 @@ body.thumbs-blur-fr .thumb {
   overflow: hidden;
   background: #111;
 }
+
+.age-gate-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+.age-gate-card {
+  width: min(460px, 100%);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+.age-gate-card h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.age-gate-card p {
+  margin: 0 0 12px;
+  color: #d0d0d0;
+  line-height: 1.55;
+}
+.age-gate-note {
+  color: var(--muted) !important;
+  font-size: 13px;
+}
+.age-gate-warn {
+  margin-top: 12px !important;
+  color: #ffb4b4 !important;
+  font-size: 13px;
+}
+.age-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.age-banner-fr .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
 .footer-links {
   display: flex;
   flex-wrap: wrap;

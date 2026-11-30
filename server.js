@@ -1,16 +1,46 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const morgan = require('morgan');
+
+// Load .env without extra dependency
+(function loadEnvFile() {
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (!fs.existsSync(envPath)) return;
+    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+      if (!line || line.trim().startsWith('#')) continue;
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+      if (!m) continue;
+      if (process.env[m[1]] != null && process.env[m[1]] !== '') continue;
+      let v = m[2].trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+      process.env[m[1]] = v;
+    }
+  } catch {
+    /* ignore */
+  }
+})();
+
 const { db } = require('./db');
 const { authLog, accessLog } = require('./logger');
 const { VIDEOS_DIR, THUMBS_DIR, PUBLIC_DIR } = require('./paths');
+const yoti = require('./yoti');
 
 const PORT = Number(process.env.PORT || 3015);
 const HOST = process.env.HOST || '127.0.0.1';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'burnhubs-local-dev-secret';
+const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').replace(/\/$/, '');
+
+function publicBaseUrl(req) {
+  if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL;
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'http').toString().split(',')[0].trim();
+  const host = req.headers['x-forwarded-host'] || req.headers.host || `${HOST}:${PORT}`;
+  return `${proto}://${host}`;
+}
 
 const app = express();
 app.set('trust proxy', 1);
@@ -216,10 +246,110 @@ app.get('/api/geo', async (req, res) => {
   try {
     const ip = clientIp(req);
     const geo = await lookupGeo(ip);
-    res.json({ ...geo, ip: normalizeIp(ip) });
+    const ageVerified = Boolean(req.session.ageVerified);
+    const requireAgeGate = geo.isFrance && !ageVerified;
+    res.json({
+      ...geo,
+      ip: normalizeIp(ip),
+      ageVerified,
+      requireAgeGate,
+      yotiConfigured: yoti.isConfigured(),
+    });
   } catch {
-    res.json({ country: null, isFrance: false, requireAgeGate: false, source: 'error', ip: null });
+    res.json({
+      country: null,
+      isFrance: false,
+      requireAgeGate: false,
+      ageVerified: false,
+      yotiConfigured: yoti.isConfigured(),
+      source: 'error',
+      ip: null,
+    });
   }
+});
+
+app.post('/api/age/yoti/start', async (req, res) => {
+  try {
+    const geo = await lookupGeo(clientIp(req));
+    if (!geo.isFrance) {
+      return res.status(400).json({ error: 'Vérification d’âge réservée aux visiteurs en France' });
+    }
+    if (req.session.ageVerified) {
+      return res.json({ alreadyVerified: true });
+    }
+    if (!yoti.isConfigured()) {
+      return res.status(503).json({
+        error: 'Yoti non configuré. Ajoute YOTI_SDK_ID et YOTI_API_KEY dans .env',
+        code: 'YOTI_NOT_CONFIGURED',
+      });
+    }
+
+    const base = publicBaseUrl(req);
+    const created = await yoti.createOver18Session({
+      callbackUrl: `${base}/age/callback`,
+      cancelUrl: `${base}/?age=cancel`,
+      notificationUrl: `${base}/api/age/yoti/webhook`,
+      referenceId: `po_${req.sessionID || 'anon'}_${Date.now()}`,
+    });
+
+    req.session.yotiSessionId = created.sessionId;
+    res.json({
+      sessionId: created.sessionId,
+      launchUrl: created.launchUrl,
+      expiresAt: created.expiresAt,
+    });
+  } catch (err) {
+    console.error('[yoti:start]', err.data || err.message);
+    res.status(err.status || 500).json({ error: err.message || 'Erreur Yoti' });
+  }
+});
+
+app.get('/age/callback', async (req, res) => {
+  const sessionId = String(req.query.sessionId || req.query.session_id || req.session.yotiSessionId || '').trim();
+  if (!sessionId) {
+    return res.redirect('/?age=missing');
+  }
+
+  try {
+    const result = await yoti.getSessionResult(sessionId);
+    const passed = yoti.isAgePassed(result);
+    if (passed) {
+      req.session.ageVerified = true;
+      req.session.ageVerifiedAt = new Date().toISOString();
+      req.session.ageMethod = result.method || 'YOTI';
+      req.session.yotiEvidenceId = result.evidence_id || null;
+      return res.redirect('/?age=ok');
+    }
+    req.session.ageVerified = false;
+    return res.redirect(`/?age=fail&status=${encodeURIComponent(result.status || 'FAIL')}`);
+  } catch (err) {
+    console.error('[yoti:callback]', err.data || err.message);
+    return res.redirect('/?age=error');
+  }
+});
+
+app.post('/api/age/yoti/webhook', async (req, res) => {
+  // Yoti may POST notifications; acknowledge quickly
+  try {
+    const sessionId = req.body?.id || req.body?.session_id || req.body?.sessionId;
+    if (sessionId && req.session && req.session.yotiSessionId === sessionId) {
+      const result = await yoti.getSessionResult(sessionId);
+      if (yoti.isAgePassed(result)) {
+        req.session.ageVerified = true;
+      }
+    }
+  } catch (err) {
+    console.error('[yoti:webhook]', err.message);
+  }
+  res.status(200).json({ ok: true });
+});
+
+app.get('/api/age/status', (req, res) => {
+  res.json({
+    ageVerified: Boolean(req.session.ageVerified),
+    yotiConfigured: yoti.isConfigured(),
+    method: req.session.ageMethod || null,
+  });
 });
 
 app.get('/api/me', (req, res) => {
@@ -232,11 +362,23 @@ app.get('/api/me', (req, res) => {
   res.json({ user: publicUser(row) });
 });
 
-app.post('/api/register', (req, res) => {
+app.post('/api/register', async (req, res) => {
   const username = String(req.body.username || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const ip = clientIp(req);
+
+  try {
+    const geo = await lookupGeo(ip);
+    if (geo.isFrance && !req.session.ageVerified) {
+      return res.status(403).json({
+        error: 'Vérification d’âge obligatoire en France avant inscription',
+        code: 'AGE_GATE_REQUIRED',
+      });
+    }
+  } catch {
+    /* ignore geo failure for register outside FR path */
+  }
 
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
     authLog('register_fail', { reason: 'bad_username', ip, username });
