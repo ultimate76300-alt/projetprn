@@ -600,6 +600,10 @@ app.get(['/watch', '/watch.html'], (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'watch.html'));
 });
 
+app.get(['/roomvip', '/roomvip.html'], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'roomvip.html'));
+});
+
 app.get(['/auth', '/auth.html', '/login', '/login.html', '/register'], (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'auth.html'));
 });
