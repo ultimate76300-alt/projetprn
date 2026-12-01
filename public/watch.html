@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=35" />
+  <link rel="stylesheet" href="./css/style.css?v=36" />
   <link rel="icon" href="./assets/favicon.png?v=28" />
 </head>
 <body>
@@ -25,6 +25,10 @@
         <iframe id="embedPlayer" class="embed-player" title="Lecteur" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" referrerpolicy="origin-when-cross-origin" hidden></iframe>
         <video id="player" controls playsinline preload="metadata" hidden></video>
       </div>
+      <p class="fr-video-notice" id="frVideoNotice">
+        Si la vidéo ne se lance pas, c’est souvent parce que vous êtes en <strong>France</strong> :
+        le lecteur source exige d’avoir <strong>plus de 18 ans</strong>.
+      </p>
       <div class="watch-info">
         <h1 id="videoTitle">…</h1>
         <div class="watch-stats" id="videoStats"></div>

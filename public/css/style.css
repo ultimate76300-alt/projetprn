@@ -551,6 +551,23 @@ button { cursor: pointer; }
   font-size: 12px;
 }
 
+.fr-video-notice {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(185, 20, 134, 0.35);
+  background: rgba(185, 20, 134, 0.12);
+  color: #f0d0e4;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fr-video-notice strong {
+  color: #fff;
+}
+.watch-layout .fr-video-notice {
+  margin: 10px 0 4px;
+}
+
 .live-strip {
   margin: 0 0 20px;
   width: 100%;
