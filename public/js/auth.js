@@ -60,16 +60,7 @@
       });
       window.location.href = pageUrl('');
     } catch (err) {
-      if (err.data?.code === 'AGE_GATE_REQUIRED' || /âge|age/i.test(err.message || '')) {
-        registerError.textContent = 'Vérifie ton âge (Yoti) avant de créer un compte (obligatoire en France).';
-        try {
-          window.BH?.startYotiAgeCheck?.();
-        } catch {
-          /* ignore */
-        }
-      } else {
-        registerError.textContent = err.message;
-      }
+      registerError.textContent = err.message;
       registerError.classList.add('show');
     }
   });

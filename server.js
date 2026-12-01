@@ -139,8 +139,8 @@ async function lookupGeo(ip) {
   const out = {
     country,
     isFrance,
-    // Prêt pour la vérif d'âge FR (API à brancher plus tard)
-    requireAgeGate: isFrance,
+    // Gate FR désactivée pour l'instant (Yoti retiré — autre solution plus tard)
+    requireAgeGate: false,
     source: 'ip-api',
   };
   geoCache.set(clean, { at: Date.now(), data: out });
@@ -247,13 +247,12 @@ app.get('/api/geo', async (req, res) => {
     const ip = clientIp(req);
     const geo = await lookupGeo(ip);
     const ageVerified = Boolean(req.session.ageVerified);
-    const requireAgeGate = geo.isFrance && !ageVerified;
     res.json({
       ...geo,
       ip: normalizeIp(ip),
       ageVerified,
-      requireAgeGate,
-      yotiConfigured: yoti.isConfigured(),
+      requireAgeGate: false,
+      yotiConfigured: false,
     });
   } catch {
     res.json({
@@ -261,7 +260,7 @@ app.get('/api/geo', async (req, res) => {
       isFrance: false,
       requireAgeGate: false,
       ageVerified: false,
-      yotiConfigured: yoti.isConfigured(),
+      yotiConfigured: false,
       source: 'error',
       ip: null,
     });
@@ -367,18 +366,6 @@ app.post('/api/register', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const ip = clientIp(req);
-
-  try {
-    const geo = await lookupGeo(ip);
-    if (geo.isFrance && !req.session.ageVerified) {
-      return res.status(403).json({
-        error: 'Vérification d’âge obligatoire en France avant inscription',
-        code: 'AGE_GATE_REQUIRED',
-      });
-    }
-  } catch {
-    /* ignore geo failure for register outside FR path */
-  }
 
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
     authLog('register_fail', { reason: 'bad_username', ip, username });

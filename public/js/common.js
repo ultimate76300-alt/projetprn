@@ -308,101 +308,14 @@
     document.getElementById('ageGateModal')?.remove();
   }
 
-  function applyFranceContentRules(geo) {
-    if (!geo?.isFrance || geo.ageVerified || !geo.requireAgeGate) {
-      clearAgeUi();
-      if (geo?.isFrance && geo.ageVerified) {
-        document.body.classList.add('age-verified-fr');
-      } else {
-        document.body.classList.remove('age-verified-fr');
-      }
-      return;
-    }
+  function applyFranceContentRules() {
+    // Yoti / gate FR désactivés pour l’instant
+    clearAgeUi();
     document.body.classList.remove('age-verified-fr');
-    document.body.classList.add('thumbs-blur-fr');
-    renderAgeBanner(geo);
-    renderAgeGateModal(geo);
   }
 
   async function startYotiAgeCheck() {
-    const btn = document.querySelector('#ageGateStartBtn, #ageBannerVerifyBtn');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Redirection Yoti…';
-    }
-    try {
-      const data = await api('/age/yoti/start', { method: 'POST', body: '{}' });
-      if (data.alreadyVerified) {
-        await getGeo(true);
-        location.href = pageUrl('') + '?age=ok';
-        return;
-      }
-      if (!data.launchUrl) throw new Error('URL Yoti manquante');
-      window.location.href = data.launchUrl;
-    } catch (err) {
-      alert(err.message || 'Impossible de lancer Yoti');
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Vérifier mon âge (Yoti)';
-      }
-    }
-  }
-
-  function renderAgeBanner(geo) {
-    let bar = document.getElementById('ageBannerFr');
-    if (!geo?.requireAgeGate) {
-      bar?.remove();
-      document.body.classList.remove('has-age-banner');
-      return;
-    }
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'ageBannerFr';
-      bar.className = 'age-banner-fr';
-      document.body.appendChild(bar);
-    }
-    bar.innerHTML = `
-      <strong>18+</strong>
-      <span>France — vérification d’âge requise (miniatures floutées)</span>
-      <button type="button" class="btn btn-primary" id="ageBannerVerifyBtn">Vérifier mon âge (Yoti)</button>
-      <a href="${pageUrl('mentions-legales.html')}">Mentions légales</a>
-    `;
-    document.body.classList.add('has-age-banner');
-    bar.querySelector('#ageBannerVerifyBtn')?.addEventListener('click', startYotiAgeCheck);
-  }
-
-  function renderAgeGateModal(geo) {
-    if (!geo?.requireAgeGate) {
-      document.getElementById('ageGateModal')?.remove();
-      document.body.classList.remove('has-age-modal');
-      return;
-    }
-    if (sessionStorage.getItem('po_age_modal_dismissed') === '1') return;
-    if (document.getElementById('ageGateModal')) return;
-
-    const modal = document.createElement('div');
-    modal.id = 'ageGateModal';
-    modal.className = 'age-gate-modal';
-    modal.innerHTML = `
-      <div class="age-gate-card" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
-        <h2 id="ageGateTitle">Accès réservé aux adultes</h2>
-        <p>Vous semblez naviguer depuis la <strong>France</strong>. La loi impose une vérification d’âge avant l’accès aux contenus adultes.</p>
-        <p class="age-gate-note">Les miniatures restent floutées jusqu’à validation via <strong>Yoti</strong>.</p>
-        <div class="age-gate-actions">
-          <button type="button" class="btn btn-primary" id="ageGateStartBtn">Vérifier mon âge (Yoti)</button>
-          <button type="button" class="btn btn-ghost" id="ageGateLaterBtn">Continuer flouté</button>
-        </div>
-        ${geo.yotiConfigured ? '' : '<p class="age-gate-warn">Yoti n’est pas encore configuré côté serveur (clés manquantes).</p>'}
-      </div>
-    `;
-    document.body.appendChild(modal);
-    document.body.classList.add('has-age-modal');
-    modal.querySelector('#ageGateStartBtn')?.addEventListener('click', startYotiAgeCheck);
-    modal.querySelector('#ageGateLaterBtn')?.addEventListener('click', () => {
-      sessionStorage.setItem('po_age_modal_dismissed', '1');
-      modal.remove();
-      document.body.classList.remove('has-age-modal');
-    });
+    return null;
   }
 
   async function renderSiteFooter(el) {
@@ -416,11 +329,7 @@
 
     const geo = await getGeo();
 
-    const ageLine = geo.isFrance
-      ? (geo.ageVerified
-        ? `<p class="footer-brand footer-18">Âge vérifié — contenu adulte (18+)</p>`
-        : `<p class="footer-brand footer-18">Porn Obscur — contenu réservé aux adultes (18+)</p>`)
-      : '';
+    const ageLine = `<p class="footer-brand footer-18">Porn Obscur — contenu réservé aux adultes (18+)</p>`;
 
     target.innerHTML = `
       <div class="site-footer-inner">
