@@ -123,17 +123,8 @@
     toggle.type = 'button';
     toggle.className = 'nav-toggle';
     toggle.id = 'navToggle';
-    toggle.setAttribute('aria-label', 'Menu');
-    toggle.textContent = '☰';
-    toggle.addEventListener('click', () => {
-      const side = document.querySelector('.sidebar');
-      const cats = document.getElementById('mobileCats');
-      if (side && getComputedStyle(side).display !== 'none') {
-        side.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else if (cats) {
-        cats.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
+    toggle.setAttribute('aria-label', 'Ouvrir ou fermer les catégories');
+    toggle.innerHTML = '☰';
 
     const nav = document.createElement('nav');
     nav.className = 'header-nav';
@@ -153,6 +144,50 @@
     header.appendChild(left);
     if (search) header.appendChild(search);
     if (actions) header.appendChild(actions);
+
+    setupSidebarToggle(toggle);
+  }
+
+  function setupSidebarToggle(toggle) {
+    const layout = document.querySelector('.layout');
+    const sidebar = document.querySelector('.sidebar');
+    if (!toggle || !layout || !sidebar) {
+      toggle?.setAttribute('hidden', '');
+      return;
+    }
+
+    let backdrop = layout.querySelector('.sidebar-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'sidebar-backdrop';
+      backdrop.addEventListener('click', () => setSidebarCollapsed(true));
+      layout.appendChild(backdrop);
+    }
+
+    const storageKey = 'bh_sidebar_collapsed';
+    const prefersNarrow = () => window.matchMedia('(max-width: 960px)').matches;
+
+    function setSidebarCollapsed(collapsed) {
+      layout.classList.toggle('sidebar-collapsed', collapsed);
+      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      try {
+        if (!prefersNarrow()) localStorage.setItem(storageKey, collapsed ? '1' : '0');
+      } catch {}
+    }
+
+    let initial = prefersNarrow();
+    try {
+      if (!prefersNarrow()) initial = localStorage.getItem(storageKey) === '1';
+    } catch {}
+    setSidebarCollapsed(initial);
+
+    toggle.addEventListener('click', () => {
+      setSidebarCollapsed(!layout.classList.contains('sidebar-collapsed'));
+    });
+
+    window.addEventListener('resize', () => {
+      if (prefersNarrow()) setSidebarCollapsed(true);
+    });
   }
 
   async function renderHeaderActions(el) {
