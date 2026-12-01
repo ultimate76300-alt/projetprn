@@ -558,10 +558,20 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
 }
 .live-strip-nav.prev { left: 6px; }
 .live-strip-nav.next { right: 6px; }
 .live-strip-nav:hover { filter: brightness(1.08); }
+.live-strip-card,
+.live-strip-card * {
+  pointer-events: auto;
+}
+.live-strip-thumb img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
 .live-strip.is-loading .live-strip-track {
   min-height: 190px;
   background: linear-gradient(90deg, #181818, #222, #181818);

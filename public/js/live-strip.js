@@ -14,9 +14,9 @@
     const img = window.BH.escapeHtml(m.preview || '');
     const href = window.BH.escapeHtml(m.href || 'https://live.pornobscur.com');
     return `
-      <a class="live-strip-card" href="${href}" target="_blank" rel="noopener noreferrer">
+      <a class="live-strip-card" href="${href}" target="_blank" rel="noopener noreferrer" data-live-link="1">
         <span class="live-strip-thumb">
-          <img src="${img}" alt="${name}" loading="lazy" decoding="async" />
+          <img src="${img}" alt="${name}" loading="lazy" decoding="async" draggable="false" />
           <span class="live-strip-badge">LIVE</span>
           ${country ? `<span class="live-strip-country">${country}</span>` : ''}
         </span>
@@ -28,39 +28,80 @@
   }
 
   function enableDragScroll(el) {
-    let down = false;
+    let pointerId = null;
     let startX = 0;
     let startScroll = 0;
-    let moved = false;
+    let dragging = false;
+    let suppressClick = false;
 
-    el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      down = true;
-      moved = false;
-      startX = e.clientX;
-      startScroll = el.scrollLeft;
-      el.setPointerCapture(e.pointerId);
-      el.classList.add('is-dragging');
-    });
-    el.addEventListener('pointermove', (e) => {
-      if (!down) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) moved = true;
-      el.scrollLeft = startScroll - dx;
-    });
-    const end = () => {
-      down = false;
+    el.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('.live-strip-nav')) return;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startScroll = el.scrollLeft;
+        dragging = false;
+        suppressClick = false;
+      },
+      { passive: true }
+    );
+
+    el.addEventListener(
+      'pointermove',
+      (e) => {
+        if (pointerId !== e.pointerId) return;
+        const dx = e.clientX - startX;
+        if (!dragging) {
+          if (Math.abs(dx) < 10) return;
+          dragging = true;
+          suppressClick = true;
+          el.classList.add('is-dragging');
+          try {
+            el.setPointerCapture(e.pointerId);
+          } catch {}
+        }
+        el.scrollLeft = startScroll - dx;
+      },
+      { passive: true }
+    );
+
+    const end = (e) => {
+      if (pointerId != null && e.pointerId !== pointerId) return;
+      if (dragging) {
+        try {
+          el.releasePointerCapture(pointerId);
+        } catch {}
+      }
+      pointerId = null;
+      dragging = false;
       el.classList.remove('is-dragging');
+      // keep suppressClick until the following click event
+      setTimeout(() => {
+        suppressClick = false;
+      }, 0);
     };
+
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
-    el.addEventListener('click', (e) => {
-      if (moved) {
+
+    el.addEventListener(
+      'click',
+      (e) => {
+        const link = e.target.closest('a.live-strip-card');
+        if (!link) return;
+        if (suppressClick || dragging) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        // Force navigation — some browsers swallow default after pointer capture
         e.preventDefault();
-        e.stopPropagation();
-        moved = false;
-      }
-    }, true);
+        window.open(link.href, '_blank', 'noopener,noreferrer');
+      },
+      true
+    );
   }
 
   function scrollByPage(dir) {
@@ -68,8 +109,16 @@
     track.scrollBy({ left: dir * amount, behavior: 'smooth' });
   }
 
-  prevBtn?.addEventListener('click', () => scrollByPage(-1));
-  nextBtn?.addEventListener('click', () => scrollByPage(1));
+  prevBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    scrollByPage(-1);
+  });
+  nextBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    scrollByPage(1);
+  });
   enableDragScroll(track);
 
   async function load() {
