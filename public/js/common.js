@@ -104,7 +104,60 @@
       .replace(/"/g, '&quot;');
   }
 
+  const LIVE_URL = 'https://live.pornobscur.com';
+
+  function enhanceSiteHeader() {
+    const header = document.querySelector('.site-header');
+    if (!header || header.dataset.enhanced === '1') return;
+    header.dataset.enhanced = '1';
+
+    const brand = header.querySelector('.brand');
+    const search = header.querySelector('.search-wrap');
+    const actions = header.querySelector('.header-actions') || header.querySelector('#headerActions');
+    if (!brand) return;
+
+    const left = document.createElement('div');
+    left.className = 'header-left';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'nav-toggle';
+    toggle.id = 'navToggle';
+    toggle.setAttribute('aria-label', 'Menu');
+    toggle.textContent = '☰';
+    toggle.addEventListener('click', () => {
+      const side = document.querySelector('.sidebar');
+      const cats = document.getElementById('mobileCats');
+      if (side && getComputedStyle(side).display !== 'none') {
+        side.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (cats) {
+        cats.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    const nav = document.createElement('nav');
+    nav.className = 'header-nav';
+    nav.innerHTML = `
+      <a class="nav-live" href="${LIVE_URL}" target="_blank" rel="noopener noreferrer">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>LIVE</span>
+      </a>
+      <a class="nav-videos" href="${pageUrl('')}">Vidéos</a>
+    `;
+
+    left.appendChild(toggle);
+    left.appendChild(brand);
+    left.appendChild(nav);
+
+    header.innerHTML = '';
+    header.appendChild(left);
+    if (search) header.appendChild(search);
+    if (actions) header.appendChild(actions);
+  }
+
   async function renderHeaderActions(el) {
+    enhanceSiteHeader();
+    el = el || document.getElementById('headerActions') || document.querySelector('.header-actions');
     if (!el) return;
     let user = null;
     try {
@@ -114,9 +167,12 @@
       user = null;
     }
 
+    const liveBtn = `<a class="btn btn-live-cta" href="${LIVE_URL}" target="_blank" rel="noopener noreferrer"><span>Live Cams</span></a>`;
+
     if (user) {
-      const adminLink = user.role === 'admin' ? `<a class="btn btn-primary" href="${pageUrl('admin.html')}"><span>Admin Panel</span></a>` : '';
+      const adminLink = user.role === 'admin' ? `<a class="btn btn-ghost" href="${pageUrl('admin.html')}"><span>Admin</span></a>` : '';
       el.innerHTML = `
+        ${liveBtn}
         ${adminLink}
         <a class="btn btn-ghost" href="${pageUrl('profile.html')}"><span>Mon Profil</span></a>
         <button class="btn btn-ghost" type="button" id="logoutBtn"><span>Déconnexion</span></button>
@@ -127,8 +183,9 @@
       });
     } else {
       el.innerHTML = `
+        ${liveBtn}
+        <a class="btn btn-light" href="${pageUrl('auth.html')}#register"><span>Créer un compte</span></a>
         <a class="btn btn-ghost" href="${pageUrl('auth.html')}"><span>Connexion</span></a>
-        <a class="btn btn-primary" href="${pageUrl('auth.html')}#register"><span>Inscription</span></a>
       `;
     }
   }
@@ -307,10 +364,20 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => renderSiteFooter());
-  } else {
+  function bootUi() {
+    enhanceSiteHeader();
     renderSiteFooter();
+    const actions = document.getElementById('headerActions');
+    if (actions && !actions.dataset.bound) {
+      actions.dataset.bound = '1';
+      renderHeaderActions(actions);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootUi);
+  } else {
+    bootUi();
   }
 
   window.BH = {
