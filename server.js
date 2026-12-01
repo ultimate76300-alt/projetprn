@@ -65,7 +65,7 @@ app.use(
       httpOnly: true,
       sameSite: 'lax',
       maxAge: 1000 * 60 * 60 * 24 * 14,
-      secure: false,
+      secure: process.env.COOKIE_SECURE === '1' || process.env.NODE_ENV === 'production' && String(process.env.PUBLIC_BASE_URL || '').startsWith('https://'),
     },
   })
 );
@@ -462,6 +462,61 @@ app.get('/api/categories', (_req, res) => {
     )
     .all();
   res.json({ categories: rows });
+});
+
+const STRIPCASH_USER_ID =
+  process.env.STRIPCASH_USER_ID ||
+  '430ad24974b45f03fb7b09fb862a39e8c322146d411ae5b59d33a9d3185bffea';
+
+app.get('/api/live-models', async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 36, 1), 60);
+  const tag = String(req.query.tag || 'girls').trim() || 'girls';
+  const country = String(req.query.country || 'fr').trim().toLowerCase();
+  const qs = new URLSearchParams({
+    userId: STRIPCASH_USER_ID,
+    tag,
+    limit: String(limit),
+    language: 'fr',
+  });
+  if (country) qs.set('modelsCountry', country);
+
+  async function fetchModels(params) {
+    const url = `https://go.whitetrafsa.com/api/models?${params.toString()}`;
+    const upstream = await fetch(url, {
+      headers: { Accept: 'application/json', 'User-Agent': 'PornObscurLiveStrip/1.0' },
+    });
+    if (!upstream.ok) throw new Error(`upstream ${upstream.status}`);
+    return upstream.json();
+  }
+
+  try {
+    let data = await fetchModels(qs);
+    if ((!data.models || !data.models.length) && country) {
+      const fallback = new URLSearchParams(qs);
+      fallback.delete('modelsCountry');
+      data = await fetchModels(fallback);
+    }
+    const models = (data.models || []).map((m) => ({
+      id: m.id,
+      username: m.username,
+      country: m.modelsCountry || '',
+      viewers: m.viewersCount || 0,
+      preview:
+        m.popularSnapshotUrl ||
+        m.snapshotUrl ||
+        m.widgetPreviewUrl ||
+        m.previewUrlThumbBig ||
+        m.previewUrl ||
+        '',
+      href: `https://go.whitetrafsa.com/?userId=${encodeURIComponent(STRIPCASH_USER_ID)}&modelName=${encodeURIComponent(
+        m.username || ''
+      )}&tag=${encodeURIComponent(tag)}&landing=HomeLiveStrip`,
+    }));
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json({ models, total: data.total || models.length });
+  } catch (err) {
+    res.status(502).json({ error: 'live_models_unavailable', detail: String(err.message || err) });
+  }
 });
 
 app.get('/api/videos', (req, res) => {
