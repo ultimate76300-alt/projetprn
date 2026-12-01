@@ -89,16 +89,10 @@
     el.addEventListener(
       'click',
       (e) => {
-        const link = e.target.closest('a.live-strip-card');
-        if (!link) return;
-        if (suppressClick || dragging) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-        // Force navigation — some browsers swallow default after pointer capture
+        if (!(suppressClick || dragging)) return;
+        if (!e.target.closest('a.live-strip-card')) return;
         e.preventDefault();
-        window.open(link.href, '_blank', 'noopener,noreferrer');
+        e.stopPropagation();
       },
       true
     );
