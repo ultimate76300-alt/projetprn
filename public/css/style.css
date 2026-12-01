@@ -148,20 +148,12 @@ button { cursor: pointer; }
 .header-nav a:hover {
   background: rgba(0,0,0,.18);
 }
-.header-nav a.nav-live {
+.header-nav a.nav-room {
   background: rgba(0,0,0,.2);
   border: 1px solid rgba(255,255,255,.55);
 }
-.header-nav a.nav-live:hover {
+.header-nav a.nav-room:hover {
   background: rgba(0,0,0,.28);
-}
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: none;
-  animation: none;
 }
 
 .search-wrap {
@@ -229,12 +221,12 @@ button { cursor: pointer; }
 .header-actions .btn-light:hover {
   filter: brightness(0.96);
 }
-.header-actions .btn-live-cta {
+.header-actions .btn-room-cta {
   color: #fff;
   background: transparent;
   border: 1px solid rgba(255,255,255,.75);
 }
-.header-actions .btn-live-cta:hover {
+.header-actions .btn-room-cta:hover {
   background: rgba(0,0,0,.18);
 }
 
@@ -432,6 +424,58 @@ button { cursor: pointer; }
   margin: 4px 0 0;
   color: var(--muted);
   font-size: 14px;
+}
+
+.cams-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 20px 48px;
+}
+.cams-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.cams-toolbar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 30px);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.cams-toolbar p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 52ch;
+}
+.cams-frame-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0a0a0a;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cams-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
+}
+.cams-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cams-hint code {
+  color: var(--blue-soft);
+  font-size: 12px;
 }
 
 .live-strip {
@@ -1365,7 +1409,7 @@ body.thumbs-blur-fr .thumb {
 @media (max-width: 640px) {
   .site-header { gap: 8px; padding: 0 10px; grid-template-columns: auto 1fr auto; }
   .header-actions .btn span { display: none; }
-  .header-actions .btn-live-cta span { display: inline; }
+  .header-actions .btn-room-cta span { display: inline; }
   .header-nav a { padding: 0 10px; }
   .main { padding: 14px 12px 40px; }
   .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

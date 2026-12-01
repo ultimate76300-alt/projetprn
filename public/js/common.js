@@ -104,7 +104,9 @@
       .replace(/"/g, '&quot;');
   }
 
-  const LIVE_URL = 'https://live.pornobscur.com';
+  const ROOM_URL = pageUrl('cams.html');
+  const ROOM_GOTO =
+    'https://go.whitetrafsa.com/api/goToTheRoom?tag=girls&userId=430ad24974b45f03fb7b09fb862a39e8c322146d411ae5b59d33a9d3185bffea';
 
   function enhanceSiteHeader() {
     const header = document.querySelector('.site-header');
@@ -129,10 +131,7 @@
     const nav = document.createElement('nav');
     nav.className = 'header-nav';
     nav.innerHTML = `
-      <a class="nav-live" href="${LIVE_URL}" target="_blank" rel="noopener noreferrer">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>LIVE</span>
-      </a>
+      <a class="nav-room" href="${ROOM_URL}">Room</a>
       <a class="nav-videos" href="${pageUrl('')}">Vidéos</a>
     `;
 
@@ -202,12 +201,12 @@
       user = null;
     }
 
-    const liveBtn = `<a class="btn btn-live-cta" href="${LIVE_URL}" target="_blank" rel="noopener noreferrer"><span>Live Cams</span></a>`;
+    const roomBtn = `<a class="btn btn-room-cta" href="${ROOM_URL}"><span>Room</span></a>`;
 
     if (user) {
       const adminLink = user.role === 'admin' ? `<a class="btn btn-ghost" href="${pageUrl('admin.html')}"><span>Admin</span></a>` : '';
       el.innerHTML = `
-        ${liveBtn}
+        ${roomBtn}
         ${adminLink}
         <a class="btn btn-ghost" href="${pageUrl('profile.html')}"><span>Mon Profil</span></a>
         <button class="btn btn-ghost" type="button" id="logoutBtn"><span>Déconnexion</span></button>
@@ -218,7 +217,7 @@
       });
     } else {
       el.innerHTML = `
-        ${liveBtn}
+        ${roomBtn}
         <a class="btn btn-light" href="${pageUrl('auth.html')}#register"><span>Créer un compte</span></a>
         <a class="btn btn-ghost" href="${pageUrl('auth.html')}"><span>Connexion</span></a>
       `;
@@ -429,6 +428,8 @@
     renderSiteFooter,
     getGeo,
     startYotiAgeCheck,
+    ROOM_URL,
+    ROOM_GOTO,
     get geo() {
       return geoState;
     },
