@@ -196,22 +196,83 @@
       user = null;
     }
 
-    if (user) {
-      const adminLink = user.role === 'admin' ? `<a class="btn btn-ghost" href="${pageUrl('admin.html')}"><span>Admin</span></a>` : '';
-      el.innerHTML = `
-        ${adminLink}
-        <a class="btn btn-ghost" href="${pageUrl('profile.html')}"><span>Mon Profil</span></a>
-        <button class="btn btn-ghost" type="button" id="logoutBtn"><span>Déconnexion</span></button>
-      `;
-      el.querySelector('#logoutBtn')?.addEventListener('click', async () => {
-        await api('/logout', { method: 'POST', body: '{}' });
-        window.location.href = pageUrl('auth.html');
+    const avatarSvg = `
+      <svg class="account-avatar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="8.2" r="3.6" fill="currentColor"></circle>
+        <path fill="currentColor" d="M4.2 19.4c.6-3.6 3.7-5.8 7.8-5.8s7.2 2.2 7.8 5.8c.1.5-.3 1-.8 1H5c-.5 0-.9-.5-.8-1z"></path>
+      </svg>`;
+
+    function bindAccountMenu(root) {
+      const btn = root.querySelector('.account-avatar');
+      const menu = root.querySelector('.account-dropdown');
+      if (!btn || !menu) return;
+      const close = () => {
+        menu.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = menu.hidden;
+        menu.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
+      menu.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', close);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+    }
+
+    function bindLogout(root) {
+      root.querySelectorAll('[data-logout]').forEach((node) => {
+        node.addEventListener('click', async () => {
+          await api('/logout', { method: 'POST', body: '{}' });
+          window.location.href = pageUrl('auth.html');
+        });
+      });
+    }
+
+    if (user) {
+      const adminDesktop =
+        user.role === 'admin' ? `<a class="btn btn-ghost" href="${pageUrl('admin.html')}"><span>Admin</span></a>` : '';
+      const adminMobile =
+        user.role === 'admin' ? `<a class="account-dropdown-item" href="${pageUrl('admin.html')}">Admin</a>` : '';
+      el.innerHTML = `
+        <div class="header-actions-desktop">
+          ${adminDesktop}
+          <a class="btn btn-ghost" href="${pageUrl('profile.html')}"><span>Mon Profil</span></a>
+          <button class="btn btn-ghost" type="button" data-logout><span>Déconnexion</span></button>
+        </div>
+        <div class="account-menu">
+          <button class="account-avatar" type="button" aria-label="Mon compte" aria-expanded="false" aria-haspopup="true">
+            ${avatarSvg}
+          </button>
+          <div class="account-dropdown" hidden>
+            ${adminMobile}
+            <a class="account-dropdown-item" href="${pageUrl('profile.html')}">Mon profil</a>
+            <button class="account-dropdown-item" type="button" data-logout>Déconnexion</button>
+          </div>
+        </div>
+      `;
+      bindAccountMenu(el);
+      bindLogout(el);
     } else {
       el.innerHTML = `
-        <a class="btn btn-light" href="${pageUrl('auth.html')}#register"><span>Créer un compte</span></a>
-        <a class="btn btn-ghost" href="${pageUrl('auth.html')}"><span>Connexion</span></a>
+        <div class="header-actions-desktop">
+          <a class="btn btn-light" href="${pageUrl('auth.html')}#register"><span>Créer un compte</span></a>
+          <a class="btn btn-ghost" href="${pageUrl('auth.html')}"><span>Connexion</span></a>
+        </div>
+        <div class="account-menu">
+          <button class="account-avatar" type="button" aria-label="Compte" aria-expanded="false" aria-haspopup="true">
+            ${avatarSvg}
+          </button>
+          <div class="account-dropdown" hidden>
+            <a class="account-dropdown-item" href="${pageUrl('auth.html')}#register">Créer un compte</a>
+            <a class="account-dropdown-item" href="${pageUrl('auth.html')}">Se connecter</a>
+          </div>
+        </div>
       `;
+      bindAccountMenu(el);
     }
   }
 
