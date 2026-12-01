@@ -24,3 +24,11 @@ deploy-quick.ps1
 install-on-vps.sh
 env.production
 DEPLOY.md
+
+# Local deploy helpers (may contain credentials)
+setup-ssl.py
+upload-legal.py
+upload-legal2.py
+upload-logos.py
+upload-yoti.py
+tmp-pdf-pages/
