@@ -549,7 +549,7 @@ button { cursor: pointer; }
   font-weight: 600;
 }
 .tabs button.active {
-  background: linear-gradient(180deg, #3ea0ff, #0056b3);
+  background: linear-gradient(180deg, #fd91db, #b91486 45%, #6b004a);
   color: #fff;
 }
 .form { display: grid; gap: 12px; }
