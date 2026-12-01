@@ -508,9 +508,9 @@ app.get('/api/live-models', async (req, res) => {
         m.previewUrlThumbBig ||
         m.previewUrl ||
         '',
-      href: `https://go.whitetrafsa.com/?userId=${encodeURIComponent(STRIPCASH_USER_ID)}&modelName=${encodeURIComponent(
-        m.username || ''
-      )}&tag=${encodeURIComponent(tag)}&landing=HomeLiveStrip`,
+      href: `https://go.whitetrafsa.com/?userId=${encodeURIComponent(STRIPCASH_USER_ID)}&path=${encodeURIComponent(
+        `/${m.username || ''}`
+      )}&sound=off&tag=${encodeURIComponent(tag)}&landing=HomeLiveStrip`,
     }));
     res.set('Cache-Control', 'public, max-age=60');
     res.json({ models, total: data.total || models.length });
