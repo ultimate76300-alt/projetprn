@@ -127,7 +127,7 @@
     const nav = document.createElement('nav');
     nav.className = 'header-nav';
     nav.innerHTML = `
-      <a class="nav-roomvip" href="${pageUrl('roomvip.html')}">Room onfire56</a>
+      <a class="nav-roomvip" href="${pageUrl('roomvip.html')}">Room</a>
       <a class="nav-videos" href="${pageUrl('')}">Vidéos</a>
     `;
 

@@ -160,6 +160,7 @@ button { cursor: pointer; }
   overflow: hidden;
 }
 .roomvip-page {
+  position: relative;
   height: calc(100vh - var(--header));
   width: 100%;
   background: #0a0a0a;
@@ -170,6 +171,25 @@ button { cursor: pointer; }
   border: 0;
   display: block;
   background: #000;
+}
+.roomvip-signup {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #b91486;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+.roomvip-signup:hover {
+  filter: brightness(0.96);
 }
 
 .search-wrap {
