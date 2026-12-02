@@ -152,14 +152,8 @@ button { cursor: pointer; }
   background: rgba(0,0,0,.2);
   border: 1px solid rgba(255,255,255,.55);
 }
-.header-nav a.nav-roomvip:hover,
-.header-nav a.nav-signup:hover {
+.header-nav a.nav-roomvip:hover {
   background: rgba(0,0,0,.28);
-}
-.header-nav a.nav-signup {
-  background: #fff;
-  color: #b91486;
-  border: 1px solid #fff;
 }
 
 .roomvip-body {
