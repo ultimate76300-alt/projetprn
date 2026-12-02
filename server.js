@@ -196,16 +196,120 @@ function mediaUrl(prefix, rel) {
   return `${prefix}/${encoded}`;
 }
 
+function cleanRawTitle(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return 'Vidéo adulte HD';
+  // Remove emojis and decorative symbols
+  s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ');
+  // Remove common studio/promo prefixes
+  s = s.replace(
+    /^(?:brazzers|bangbros|reality\s*kings|naughty\s*america|mofos|digital\s*playground|twistys|blacked|tushy|vixen|deeper|teamskeet|mylf|sislovesme|pervmom|familystrokes|stepsiblingscaught|bffs|nurumassage|hotwife\s*xxx|cum4k|fake\s*hostel|fake\s*taxi|public\s*agent|propertysex|pure\s*taboo|girlsway|moms\s*teach\s*sex|stepmomsteachsex)\s*[-:|–—]\s*/i,
+    ''
+  );
+  // Remove episode codes and noisy promo tags
+  s = s.replace(/\bS\d+\s*[:.]?\s*E\d+\b/gi, ' ');
+  s = s.replace(/\b(?:season\s*\d+|ep\.?\s*\d+|full\s*scene+s?|free\s*video|official|exclusive|4k\s*uhd|1080p|60fps)\b/gi, ' ');
+  // Collapse stretched letters (e.g. SCENEEE -> SCENE) and repeated punctuation
+  s = s.replace(/([a-zA-Z])\1{2,}/g, '$1$1');
+  s = s.replace(/[!?]{2,}/g, '');
+  s = s.replace(/\s*[-–—|:]+\s*$/g, '');
+  s = s.replace(/^\s*[-–—|:]+\s*/g, '');
+  s = s.replace(/\s{2,}/g, ' ').trim();
+  if (!s) return 'Vidéo adulte HD';
+
+  // Normalize shouting ALL CAPS
+  const letters = s.replace(/[^a-zA-ZÀ-ÿ]/g, '');
+  const upper = s.replace(/[^A-ZÀ-Ý]/g, '');
+  if (letters.length > 6 && upper.length / letters.length > 0.65) {
+    s = s.toLowerCase();
+  }
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  return s.slice(0, 110).trim();
+}
+
+const CAT_FR_LABELS = {
+  amateur: 'Amateur',
+  hardcore: 'Hardcore',
+  lesbian: 'Lesbienne',
+  milf: 'MILF',
+  pov: 'POV',
+  anal: 'Anal',
+  asian: 'Asiatique',
+  blonde: 'Blonde',
+  brunette: 'Brune',
+  cosplay: 'Cosplay',
+  ebony: 'Ébène',
+  threesome: 'Plan à 3',
+  blowjob: 'Fellation',
+  creampie: 'Creampie',
+  'big-tits': 'Gros seins',
+  french: 'Française',
+  latina: 'Latina',
+  mature: 'Mature',
+  massage: 'Massage',
+  public: 'Public',
+  fetish: 'Fétiche',
+  'big-ass': 'Gros cul',
+};
+
+function buildSeoTitle(row) {
+  const base = cleanRawTitle(row.title);
+  const catSlug = String(row.category_slug || '').toLowerCase();
+  const catLabel = CAT_FR_LABELS[catSlug] || row.category_name || 'Adulte';
+  const mins = Math.max(1, Math.round((Number(row.duration_sec) || 0) / 60));
+  const variant = Math.abs(Number(row.id) || 0) % 5;
+
+  const suffixes = [
+    `— Vidéo ${catLabel} HD (${mins} min)`,
+    `| Scène ${catLabel} gratuite`,
+    `— Streaming ${catLabel} (${mins} min)`,
+    `| Vidéo ${catLabel} intégrale`,
+    `— Clip ${catLabel} HD`,
+  ];
+  const suffix = suffixes[variant];
+  if (base.length + suffix.length + 1 > 135) {
+    return `${base.slice(0, 130 - suffix.length).trim()} ${suffix}`;
+  }
+  return `${base} ${suffix}`;
+}
+
+function buildSeoDescription(row, seoTitle) {
+  const catSlug = String(row.category_slug || '').toLowerCase();
+  const catLabel = CAT_FR_LABELS[catSlug] || row.category_name || 'Adulte';
+  const mins = Math.max(1, Math.round((Number(row.duration_sec) || 0) / 60));
+  const stars = row.stars
+    ? String(row.stars)
+        .split(/[,;]/)
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 3)
+    : [];
+  const tags = row.tags
+    ? String(row.tags)
+        .split(/[,;]/)
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 4)
+    : [];
+
+  let desc = `Regardez « ${seoTitle} » gratuitement en streaming HD (${mins} min) dans la catégorie ${catLabel} sur Pornobscur.`;
+  if (stars.length) desc += ` Avec ${stars.join(', ')}.`;
+  if (tags.length) desc += ` Mots-clés : ${tags.join(', ')}.`;
+  return desc;
+}
+
 function mapVideo(row) {
   const viewkey = row.viewkey || '';
   const embed =
     row.embed_src ||
     (viewkey ? `https://www.pornhub.com/embed/${viewkey}` : null);
+  const seoTitle = buildSeoTitle(row);
+  const seoDesc = buildSeoDescription(row, seoTitle);
   return {
     id: row.id,
-    title: row.title,
+    title: seoTitle,
     slug: row.slug,
-    description: row.description || '',
+    description: seoDesc,
     duration_sec: row.duration_sec || 0,
     views: row.views || 0,
     tags: row.tags
@@ -238,11 +342,22 @@ const VIDEO_SELECT = `
   LEFT JOIN categories c ON c.id = v.category_id
 `;
 
-// Catalogue public : uniquement les vidéos Pornhub de la catégorie French.
-const PUBLIC_VIDEO_SQL = `v.source = 'phdb' AND c.slug = 'french'`;
+// Catalogue public : toutes les vidéos Pornhub gratuites (hors abonnement Premium / Exclusive).
+const PUBLIC_VIDEO_SQL = `
+  v.source = 'phdb'
+  AND (v.embed_src IS NULL OR v.embed_src NOT LIKE '%pornhubpremium%')
+  AND (c.slug IS NULL OR c.slug NOT IN ('exclusive', 'premium'))
+  AND COALESCE(v.tags, '') NOT LIKE '%premium%'
+  AND COALESCE(v.title, '') NOT LIKE '%pornhub premium%'
+`;
 
 function isPublicCatalogVideo(row) {
-  return Boolean(row && row.source === 'phdb' && row.category_slug === 'french');
+  if (!row || row.source !== 'phdb') return false;
+  if (/pornhubpremium/i.test(row.embed_src || '')) return false;
+  if (row.category_slug === 'exclusive' || row.category_slug === 'premium') return false;
+  if (/premium/i.test(row.tags || '')) return false;
+  if (/pornhub\s*premium/i.test(row.title || '')) return false;
+  return true;
 }
 
 app.get('/api/health', (_req, res) => {
@@ -445,7 +560,14 @@ app.post('/api/logout', (req, res) => {
   });
 });
 
+let categoriesCache = { at: 0, data: null };
+const CATEGORIES_CACHE_MS = 1000 * 60 * 10;
+
 app.get('/api/categories', (_req, res) => {
+  if (categoriesCache.data && Date.now() - categoriesCache.at < CATEGORIES_CACHE_MS) {
+    res.set('Cache-Control', 'public, max-age=300');
+    return res.json({ categories: categoriesCache.data });
+  }
   const rows = db
     .prepare(
       `SELECT c.*, COUNT(v.id) AS video_count
@@ -453,9 +575,12 @@ app.get('/api/categories', (_req, res) => {
        INNER JOIN videos v ON v.category_id = c.id
        WHERE ${PUBLIC_VIDEO_SQL}
        GROUP BY c.id
+       HAVING video_count > 0
        ORDER BY c.sort_order ASC, c.name ASC`
     )
     .all();
+  categoriesCache = { at: Date.now(), data: rows };
+  res.set('Cache-Control', 'public, max-age=300');
   res.json({ categories: rows });
 });
 
@@ -525,8 +650,9 @@ app.get('/api/videos', (req, res) => {
   const where = [PUBLIC_VIDEO_SQL];
   const params = [];
 
-  if (category && category !== 'french') {
-    where.push('1 = 0');
+  if (category) {
+    where.push('c.slug = ?');
+    params.push(category);
   }
   if (q) {
     where.push('(v.title LIKE ? OR v.tags LIKE ? OR v.description LIKE ?)');
@@ -577,11 +703,11 @@ app.get('/api/videos/:idOrSlug', (req, res) => {
   const related = db
     .prepare(
       `${VIDEO_SELECT}
-       WHERE v.id != ? AND ${PUBLIC_VIDEO_SQL}
+       WHERE v.id != ? AND ${PUBLIC_VIDEO_SQL} AND (v.category_id = ? OR ? IS NULL)
        ORDER BY v.views DESC, v.id DESC
        LIMIT 8`
     )
-    .all(row.id);
+    .all(row.id, row.category_id, row.category_id);
 
   res.json({ video: mapVideo(row), related: related.map(mapVideo) });
 });
@@ -590,8 +716,122 @@ app.get(['/', '/index.html'], (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
-app.get(['/watch', '/watch.html'], (_req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'watch.html'));
+function escapeHtmlAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatIsoDuration(sec) {
+  const s = Math.max(1, Number(sec) || 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${r}S`;
+}
+
+app.get('/robots.txt', (req, res) => {
+  const base = publicBaseUrl(req);
+  res.type('text/plain').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /profile',
+      'Disallow: /auth',
+      'Disallow: /api/',
+      `Sitemap: ${base}/sitemap.xml`,
+    ].join('\n') + '\n'
+  );
+});
+
+let sitemapCache = { at: 0, xml: null };
+const SITEMAP_CACHE_MS = 1000 * 60 * 60;
+
+app.get('/sitemap.xml', (req, res) => {
+  const base = publicBaseUrl(req);
+  if (sitemapCache.xml && Date.now() - sitemapCache.at < SITEMAP_CACHE_MS) {
+    res.type('application/xml').send(sitemapCache.xml);
+    return;
+  }
+  const rows = db
+    .prepare(
+      `SELECT v.slug, v.created_at
+       FROM videos v
+       LEFT JOIN categories c ON c.id = v.category_id
+       WHERE ${PUBLIC_VIDEO_SQL}
+       ORDER BY v.views DESC, v.id DESC
+       LIMIT 2000`
+    )
+    .all();
+
+  const urls = [
+    `<url><loc>${escapeHtmlAttr(base)}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
+    ...rows.map(
+      (r) =>
+        `<url><loc>${escapeHtmlAttr(base)}/watch?v=${encodeURIComponent(r.slug)}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`
+    ),
+  ];
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
+  sitemapCache = { at: Date.now(), xml };
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.type('application/xml').send(xml);
+});
+
+app.get(['/watch', '/watch.html'], (req, res) => {
+  const watchPath = path.join(PUBLIC_DIR, 'watch.html');
+  const key = String(req.query.v || req.query.id || '').trim();
+  if (!key) return res.sendFile(watchPath);
+
+  const row = /^\d+$/.test(key)
+    ? db.prepare(`${VIDEO_SELECT} WHERE v.id = ?`).get(Number(key))
+    : db.prepare(`${VIDEO_SELECT} WHERE v.slug = ?`).get(key);
+
+  if (!row || !isPublicCatalogVideo(row)) {
+    return res.status(404).sendFile(watchPath);
+  }
+
+  const video = mapVideo(row);
+  const base = publicBaseUrl(req);
+  const canonical = `${base}/watch?v=${encodeURIComponent(video.slug)}`;
+  const thumb = video.thumb_url && /^https?:\/\//i.test(video.thumb_url)
+    ? video.thumb_url
+    : `${base}/assets/logo-full.png`;
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: [thumb],
+    uploadDate: video.created_at || new Date().toISOString(),
+    duration: formatIsoDuration(video.duration_sec),
+    embedUrl: video.embed_url || undefined,
+    contentUrl: canonical,
+  }).replace(/</g, '\\u003c');
+
+  const seoHead = [
+    `<title>${escapeHtmlAttr(video.title)} — Pornobscur</title>`,
+    `<meta name="description" content="${escapeHtmlAttr(video.description)}" />`,
+    `<link rel="canonical" href="${escapeHtmlAttr(canonical)}" />`,
+    `<meta property="og:type" content="video.other" />`,
+    `<meta property="og:title" content="${escapeHtmlAttr(video.title)}" />`,
+    `<meta property="og:description" content="${escapeHtmlAttr(video.description)}" />`,
+    `<meta property="og:url" content="${escapeHtmlAttr(canonical)}" />`,
+    `<meta property="og:image" content="${escapeHtmlAttr(thumb)}" />`,
+    `<script type="application/ld+json">${jsonLd}</script>`,
+  ].join('\n  ');
+
+  try {
+    let html = fs.readFileSync(watchPath, 'utf8');
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, seoHead);
+    res.type('text/html').send(html);
+  } catch {
+    res.sendFile(watchPath);
+  }
 });
 
 app.get(['/roomvip', '/roomvip.html'], (_req, res) => {
