@@ -238,6 +238,13 @@ const VIDEO_SELECT = `
   LEFT JOIN categories c ON c.id = v.category_id
 `;
 
+// Catalogue public : uniquement les vidéos Pornhub de la catégorie French.
+const PUBLIC_VIDEO_SQL = `v.source = 'phdb' AND c.slug = 'french'`;
+
+function isPublicCatalogVideo(row) {
+  return Boolean(row && row.source === 'phdb' && row.category_slug === 'french');
+}
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'burnhubs' });
 });
@@ -443,7 +450,8 @@ app.get('/api/categories', (_req, res) => {
     .prepare(
       `SELECT c.*, COUNT(v.id) AS video_count
        FROM categories c
-       LEFT JOIN videos v ON v.category_id = c.id
+       INNER JOIN videos v ON v.category_id = c.id
+       WHERE ${PUBLIC_VIDEO_SQL}
        GROUP BY c.id
        ORDER BY c.sort_order ASC, c.name ASC`
     )
@@ -514,12 +522,11 @@ app.get('/api/videos', (req, res) => {
   const sort = String(req.query.sort || 'newest');
   const tag = String(req.query.tag || '').trim();
 
-  const where = [];
+  const where = [PUBLIC_VIDEO_SQL];
   const params = [];
 
-  if (category) {
-    where.push('c.slug = ?');
-    params.push(category);
+  if (category && category !== 'french') {
+    where.push('1 = 0');
   }
   if (q) {
     where.push('(v.title LIKE ? OR v.tags LIKE ? OR v.description LIKE ?)');
@@ -562,7 +569,7 @@ app.get('/api/videos/:idOrSlug', (req, res) => {
     ? db.prepare(`${VIDEO_SELECT} WHERE v.id = ?`).get(Number(key))
     : db.prepare(`${VIDEO_SELECT} WHERE v.slug = ?`).get(key);
 
-  if (!row) return res.status(404).json({ error: 'Vidéo introuvable' });
+  if (!row || !isPublicCatalogVideo(row)) return res.status(404).json({ error: 'Vidéo introuvable' });
 
   db.prepare('UPDATE videos SET views = views + 1 WHERE id = ?').run(row.id);
   row.views += 1;
@@ -570,11 +577,11 @@ app.get('/api/videos/:idOrSlug', (req, res) => {
   const related = db
     .prepare(
       `${VIDEO_SELECT}
-       WHERE v.id != ? AND (v.category_id = ? OR ? IS NULL)
+       WHERE v.id != ? AND ${PUBLIC_VIDEO_SQL}
        ORDER BY v.views DESC, v.id DESC
        LIMIT 8`
     )
-    .all(row.id, row.category_id, row.category_id);
+    .all(row.id);
 
   res.json({ video: mapVideo(row), related: related.map(mapVideo) });
 });
