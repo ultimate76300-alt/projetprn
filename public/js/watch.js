@@ -83,7 +83,7 @@
     .then(async (data) => {
       const v = data.video;
       currentVideoId = v.id;
-      document.title = `${v.title} — BurnHubs`;
+      document.title = `${v.title} — Pornobscur`;
       title.textContent = v.title;
       desc.textContent = v.description || '';
       stats.innerHTML = `

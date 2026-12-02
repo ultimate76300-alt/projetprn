@@ -749,7 +749,7 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`BurnHubs → http://${HOST}:${PORT}/`);
+  console.log(`Pornobscur → http://${HOST}:${PORT}/`);
   console.log(`Vidéos   → ${VIDEOS_DIR}`);
   authLog('server_start', { host: HOST, port: PORT, videos: VIDEOS_DIR });
 });
