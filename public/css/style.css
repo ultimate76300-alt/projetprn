@@ -152,8 +152,14 @@ button { cursor: pointer; }
   background: rgba(0,0,0,.2);
   border: 1px solid rgba(255,255,255,.55);
 }
-.header-nav a.nav-roomvip:hover {
+.header-nav a.nav-roomvip:hover,
+.header-nav a.nav-signup:hover {
   background: rgba(0,0,0,.28);
+}
+.header-nav a.nav-signup {
+  background: #fff;
+  color: #b91486;
+  border: 1px solid #fff;
 }
 
 .roomvip-body {
@@ -172,26 +178,6 @@ button { cursor: pointer; }
   display: block;
   background: #000;
 }
-.roomvip-signup {
-  position: absolute;
-  z-index: 5;
-  top: 12px;
-  right: 12px;
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: #fff;
-  color: #b91486;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 6px 18px rgba(0,0,0,.35);
-}
-.roomvip-signup:hover {
-  filter: brightness(0.96);
-}
-
 .search-wrap {
   position: relative;
   width: 100%;

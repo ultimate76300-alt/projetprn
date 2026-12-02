@@ -128,6 +128,7 @@
     nav.className = 'header-nav';
     nav.innerHTML = `
       <a class="nav-roomvip" href="${pageUrl('roomvip.html')}">Room</a>
+      <a class="nav-signup" href="https://go.whitetrafsa.com?path=%2Fsignup%2Fuser&action=sb50tokens&userId=430ad24974b45f03fb7b09fb862a39e8c322146d411ae5b59d33a9d3185bffea" target="_blank" rel="noopener noreferrer">S'inscrire</a>
       <a class="nav-videos" href="${pageUrl('')}">Vidéos</a>
     `;
 
